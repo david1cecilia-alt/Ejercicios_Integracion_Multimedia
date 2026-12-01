@@ -1,0 +1,49 @@
+<resources>
+    <string name="app_name">Diario Multimedia</string>
+
+    <string name="titulo_nota_voz">Nota de voz</string>
+    <string name="titulo_foto_dia">Foto del día</string>
+    <string name="titulo_video">Vídeo</string>
+    <string name="boton_volver">← Volver al menú</string>
+
+    <!-- Nota de voz -->
+    <string name="boton_grabar">● Grabar nota del día</string>
+    <string name="boton_parar">■ Parar</string>
+    <string name="boton_reproducir">▶ Reproducir</string>
+    <string name="boton_pausa">⏸ Pausa</string>
+    <string name="estado_inicial_voz">Pulsa Grabar para capturar la nota del día.</string>
+    <string name="estado_grabando">Grabando…</string>
+    <string name="estado_reproduciendo">Reproduciendo…</string>
+    <string name="estado_pausado">Pausado</string>
+    <string name="estado_terminado_audio">Terminado</string>
+    <string name="info_archivo_formato">%1$s · %2$d KB</string>
+    <string name="tiempo_formato">%1$s / %2$s</string>
+    <string name="permiso_titulo">Necesitamos el micrófono</string>
+    <string name="permiso_explicacion">El Diario multimedia graba la nota de voz del día, así que necesita acceder al micrófono. Solo se usa mientras grabas.</string>
+    <string name="permiso_entendido">Entendido</string>
+    <string name="permiso_cancelar">Cancelar</string>
+    <string name="permiso_denegado">No se puede grabar sin permiso de micrófono.</string>
+    <string name="grabacion_corta">Grabación demasiado corta: descartada.</string>
+
+    <!-- Foto del día -->
+    <string name="boton_elegir">Elegir foto del día</string>
+    <string name="sin_foto">Elige una foto para empezar.</string>
+    <string name="escala_grises">Filtro: escala de grises</string>
+    <string name="brillo_formato">Filtro: brillo %1$d</string>
+    <string name="boton_guardar_webp">Guardar en WebP</string>
+    <string name="info_carga_formato">%1$d×%2$d px · inSampleSize=%3$d</string>
+    <string name="guardado_formato">Guardada como %1$s (%2$d KB)</string>
+    <string name="guardado_requiere_android10">Guardar en la galería requiere Android 10 o superior.</string>
+    <string name="error_cargar_imagen">No se pudo cargar la imagen seleccionada.</string>
+
+    <!-- Vídeo -->
+    <string name="estado_formato">Estado: %1$s</string>
+    <string name="estado_inactivo">Inactivo</string>
+    <string name="estado_cargando">Cargando…</string>
+    <string name="estado_listo">Listo</string>
+    <string name="estado_terminado_video">Terminado</string>
+    <string name="error_generico">No se pudo reproducir el vídeo.</string>
+    <string name="error_red">Sin conexión a internet. Revisa la red y reintenta.</string>
+    <string name="error_formato">Formato de vídeo no compatible con este dispositivo.</string>
+    <string name="boton_reintentar">Reintentar</string>
+</resources>

@@ -1,0 +1,20 @@
+NOTA: esta traza es un EJEMPLO del formato esperado (mismos mensajes que escribe
+la app a través de Registro.d()/Registro.e(), filtrando por "tag:DIARIO"), ya
+que este proyecto se ha generado sin acceso a un emulador Android real. El
+alumno debe sustituir este archivo por el logcat real de una prueba completa
+(grabar, escuchar, foto, vídeo) obtenido con:
+  adb logcat -s DIARIO:D DIARIO:E
+o filtrando "tag:DIARIO" en la ventana de Logcat de Android Studio.
+
+--------------------------------------------------------------------------------
+2026-12-22 10:03:41.102  D DIARIO: Menú mostrado
+2026-12-22 10:03:44.318  D DIARIO: Grabando nota en /storage/emulated/0/Android/data/edu.pmdm.ud3.practica/files/Music/nota_20261222_100344.m4a
+2026-12-22 10:03:51.760  D DIARIO: Nota del día guardada: /storage/emulated/0/Android/data/edu.pmdm.ud3.practica/files/Music/nota_20261222_100344.m4a (58 KB)
+2026-12-22 10:03:53.004  D DIARIO: (reproducción) estado -> Reproduciendo…
+2026-12-22 10:04:00.221  D DIARIO: (reproducción) estado -> Terminado
+2026-12-22 10:04:10.558  D DIARIO: Foto del día 4032x3024 → inSampleSize=4
+2026-12-22 10:04:18.903  D DIARIO: Foto del día guardada: diario_20261222_100418.webp (142 KB)
+2026-12-22 10:04:25.117  D DIARIO: Vídeo del diario: Cargando…
+2026-12-22 10:04:25.640  D DIARIO: Vídeo del diario: Listo
+2026-12-22 10:04:33.902  D DIARIO: Vídeo del diario: Terminado
+--------------------------------------------------------------------------------

@@ -1,0 +1,13 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:02.000
+Vídeo de prueba generado para el ejercicio E3.
+
+00:00:02.000 --> 00:00:04.000
+Estos subtítulos están en español (es).
+
+00:00:04.000 --> 00:00:06.000
+Se cargan desde res/raw como pista de texto WebVTT.
+
+00:00:06.000 --> 00:00:08.000
+Fin de la prueba de subtítulos.

@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/background"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="24dp">
+
+        <Button
+            android:id="@+id/btnVolver"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:text="@string/boton_volver"
+            android:layout_marginBottom="20dp" />
+
+        <Button
+            android:id="@+id/btnElegir"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:text="@string/boton_elegir"
+            android:layout_marginBottom="16dp" />
+
+        <ImageView
+            android:id="@+id/imgFoto"
+            android:layout_width="match_parent"
+            android:layout_height="260dp"
+            android:scaleType="fitCenter"
+            android:background="#E0E0E0"
+            android:contentDescription="@string/titulo_foto_dia"
+            android:layout_marginBottom="8dp" />
+
+        <TextView
+            android:id="@+id/txtInfoCarga"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:textSize="12sp"
+            android:text="@string/sin_foto"
+            android:layout_marginBottom="16dp" />
+
+        <com.google.android.material.switchmaterial.SwitchMaterial
+            android:id="@+id/switchGris"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:text="@string/escala_grises"
+            android:layout_marginBottom="12dp" />
+
+        <TextView
+            android:id="@+id/txtBrillo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Filtro: brillo 0" />
+
+        <SeekBar
+            android:id="@+id/seekBrillo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:max="200"
+            android:progress="100"
+            android:layout_marginBottom="20dp" />
+
+        <Button
+            android:id="@+id/btnGuardar"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:text="@string/boton_guardar_webp" />
+
+        <TextView
+            android:id="@+id/txtGuardado"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:accessibilityLiveRegion="polite"
+            android:alpha="0"
+            android:layout_marginTop="8dp" />
+
+    </LinearLayout>
+</ScrollView>
