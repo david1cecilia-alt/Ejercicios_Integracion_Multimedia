@@ -1,0 +1,337 @@
+package edu.pmdm.ud3.e5;
+
+import android.content.ContentValues;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.Canvas;
+import android.graphics.ColorMatrix;
+import android.graphics.ColorMatrixColorFilter;
+import android.graphics.Matrix;
+import android.graphics.Paint;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.Environment;
+import android.provider.MediaStore;
+import android.widget.Button;
+import android.widget.CompoundButton;
+import android.widget.ImageView;
+import android.widget.SeekBar;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.PickVisualMediaRequest;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.annotation.Nullable;
+import androidx.appcompat.app.AppCompatActivity;
+
+import com.google.android.material.switchmaterial.SwitchMaterial;
+
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
+
+/**
+ * E5 · Editor de fotos.
+ * <p>
+ * Nivel 1: selector de fotos del sistema, carga reducida (dos pasadas con
+ * {@code inJustDecodeBounds}/{@code inSampleSize}) e interruptor de escala de
+ * grises. Nivel 2: brillo y contraste con una {@link ColorMatrix} y rotación
+ * de 90°. Reto: comparación de tamaño/tiempo entre JPEG, PNG y WebP, y
+ * guardado en la galería (carpeta Pictures/UD3) en Android 10+.
+ */
+public class MainActivity extends AppCompatActivity {
+
+    private static final int LADO_MAXIMO_PX = 1080;
+
+    private ImageView imgFoto;
+    private TextView txtInfoCarga, txtBrillo, txtContraste, txtCalidad, txtComparacion, txtGuardado;
+    private SwitchMaterial switchGris;
+    private SeekBar seekBrillo, seekContraste, seekCalidad;
+    private Button btnElegir, btnRotar, btnComparar, btnGuardar;
+
+    @Nullable
+    private Bitmap bitmapActual; // bitmap reducido, con las rotaciones ya aplicadas
+    private boolean gris = false;
+    private int brillo = 0; // -100 a 100
+    private float contraste = 1.0f; // 0.5 a 2.0
+
+    private final ActivityResultLauncher<PickVisualMediaRequest> seleccionarFoto =
+            registerForActivityResult(new ActivityResultContracts.PickVisualMedia(), uri -> {
+                if (uri != null) {
+                    cargarFotoReducida(uri);
+                }
+            });
+
+    @Override
+    protected void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        imgFoto = findViewById(R.id.imgFoto);
+        txtInfoCarga = findViewById(R.id.txtInfoCarga);
+        txtBrillo = findViewById(R.id.txtBrillo);
+        txtContraste = findViewById(R.id.txtContraste);
+        txtCalidad = findViewById(R.id.txtCalidad);
+        txtComparacion = findViewById(R.id.txtComparacion);
+        txtGuardado = findViewById(R.id.txtGuardado);
+        switchGris = findViewById(R.id.switchGris);
+        seekBrillo = findViewById(R.id.seekBrillo);
+        seekContraste = findViewById(R.id.seekContraste);
+        seekCalidad = findViewById(R.id.seekCalidad);
+        btnElegir = findViewById(R.id.btnElegir);
+        btnRotar = findViewById(R.id.btnRotar);
+        btnComparar = findViewById(R.id.btnComparar);
+        btnGuardar = findViewById(R.id.btnGuardar);
+
+        btnElegir.setOnClickListener(v -> seleccionarFoto.launch(new PickVisualMediaRequest.Builder()
+                .setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE)
+                .build()));
+
+        switchGris.setOnCheckedChangeListener((CompoundButton b, boolean checked) -> {
+            gris = checked;
+            aplicarFiltroEnVivo();
+        });
+
+        seekBrillo.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar seekBar, int progreso, boolean fromUser) {
+                brillo = progreso - 100; // rango -100 a 100
+                txtBrillo.setText(getString(R.string.brillo_formato, brillo));
+                aplicarFiltroEnVivo();
+            }
+
+            @Override
+            public void onStartTrackingTouch(SeekBar seekBar) {
+            }
+
+            @Override
+            public void onStopTrackingTouch(SeekBar seekBar) {
+            }
+        });
+
+        seekContraste.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar seekBar, int progreso, boolean fromUser) {
+                contraste = 0.5f + progreso / 100f; // rango 0.5x a 2.0x
+                txtContraste.setText(getString(R.string.contraste_formato, contraste));
+                aplicarFiltroEnVivo();
+            }
+
+            @Override
+            public void onStartTrackingTouch(SeekBar seekBar) {
+            }
+
+            @Override
+            public void onStopTrackingTouch(SeekBar seekBar) {
+            }
+        });
+
+        seekCalidad.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar seekBar, int progreso, boolean fromUser) {
+                txtCalidad.setText(getString(R.string.calidad_formato, progreso + 5));
+            }
+
+            @Override
+            public void onStartTrackingTouch(SeekBar seekBar) {
+            }
+
+            @Override
+            public void onStopTrackingTouch(SeekBar seekBar) {
+            }
+        });
+
+        btnRotar.setOnClickListener(v -> rotar90());
+        btnComparar.setOnClickListener(v -> compararFormatos());
+        btnGuardar.setOnClickListener(v -> guardarEnGaleria());
+
+        txtBrillo.setText(getString(R.string.brillo_formato, 0));
+        txtContraste.setText(getString(R.string.contraste_formato, 1.0f));
+        txtCalidad.setText(getString(R.string.calidad_formato, 85));
+    }
+
+    // ---------------------------------------------------------------
+    // Carga reducida en dos pasadas
+    // ---------------------------------------------------------------
+
+    private void cargarFotoReducida(Uri uri) {
+        try {
+            BitmapFactory.Options opciones = new BitmapFactory.Options();
+            opciones.inJustDecodeBounds = true;
+            try (InputStream medir = getContentResolver().openInputStream(uri)) {
+                BitmapFactory.decodeStream(medir, null, opciones);
+            }
+
+            int inSampleSize = calcularInSampleSize(opciones, LADO_MAXIMO_PX);
+            Registro.d("Imagen " + opciones.outWidth + "x" + opciones.outHeight
+                    + " → inSampleSize=" + inSampleSize);
+
+            opciones.inJustDecodeBounds = false;
+            opciones.inSampleSize = inSampleSize;
+            Bitmap decodificado;
+            try (InputStream completo = getContentResolver().openInputStream(uri)) {
+                decodificado = BitmapFactory.decodeStream(completo, null, opciones);
+            }
+
+            if (decodificado == null) {
+                throw new IOException("BitmapFactory devolvió null");
+            }
+
+            bitmapActual = decodificado;
+            txtInfoCarga.setText(getString(R.string.info_carga_formato,
+                    decodificado.getWidth(), decodificado.getHeight(), inSampleSize));
+            aplicarFiltroEnVivo();
+        } catch (IOException e) {
+            Registro.e("No se pudo cargar la imagen", e);
+            Toast.makeText(this, R.string.error_cargar_imagen, Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private static int calcularInSampleSize(BitmapFactory.Options opciones, int ladoMaximo) {
+        int ladoMayor = Math.max(opciones.outWidth, opciones.outHeight);
+        int inSampleSize = 1;
+        while (ladoMayor / inSampleSize > ladoMaximo) {
+            inSampleSize *= 2;
+        }
+        return inSampleSize;
+    }
+
+    // ---------------------------------------------------------------
+    // Filtro en vivo (ColorMatrix como ColorFilter, no toca los píxeles)
+    // ---------------------------------------------------------------
+
+    private ColorMatrix construirMatriz() {
+        float t = (1f - contraste) * 128f + brillo;
+        ColorMatrix m = new ColorMatrix(new float[]{
+                contraste, 0f, 0f, 0f, t,
+                0f, contraste, 0f, 0f, t,
+                0f, 0f, contraste, 0f, t,
+                0f, 0f, 0f, 1f, 0f});
+        if (gris) {
+            ColorMatrix g = new ColorMatrix();
+            g.setSaturation(0f);
+            m.postConcat(g);
+        }
+        return m;
+    }
+
+    private void aplicarFiltroEnVivo() {
+        if (bitmapActual == null) {
+            return;
+        }
+        imgFoto.setImageBitmap(bitmapActual);
+        imgFoto.setColorFilter(new ColorMatrixColorFilter(construirMatriz()));
+    }
+
+    /**
+     * Genera un bitmap nuevo con el brillo, contraste y escala de grises ya
+     * "horneados" en los píxeles (el ColorFilter del ImageView es solo visual
+     * y no afecta a los datos reales del bitmap).
+     */
+    private Bitmap hornearFiltro() {
+        Bitmap origen = bitmapActual;
+        Bitmap resultado = Bitmap.createBitmap(origen.getWidth(), origen.getHeight(), Bitmap.Config.ARGB_8888);
+        Canvas canvas = new Canvas(resultado);
+        Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        paint.setColorFilter(new ColorMatrixColorFilter(construirMatriz()));
+        canvas.drawBitmap(origen, 0f, 0f, paint);
+        return resultado;
+    }
+
+    // ---------------------------------------------------------------
+    // Rotación
+    // ---------------------------------------------------------------
+
+    private void rotar90() {
+        if (bitmapActual == null) {
+            return;
+        }
+        Matrix matriz = new Matrix();
+        matriz.postRotate(90f);
+        bitmapActual = Bitmap.createBitmap(bitmapActual, 0, 0,
+                bitmapActual.getWidth(), bitmapActual.getHeight(), matriz, true);
+        aplicarFiltroEnVivo();
+    }
+
+    // ---------------------------------------------------------------
+    // Reto: comparar formatos y guardar en la galería
+    // ---------------------------------------------------------------
+
+    private void compararFormatos() {
+        if (bitmapActual == null) {
+            Toast.makeText(this, R.string.sin_foto, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        int calidad = seekCalidad.getProgress() + 5;
+        Bitmap bitmapFinal = hornearFiltro();
+
+        StringBuilder sb = new StringBuilder();
+        sb.append(medir("JPEG", bitmapFinal, Bitmap.CompressFormat.JPEG, calidad)).append('\n');
+        sb.append(medir("PNG", bitmapFinal, Bitmap.CompressFormat.PNG, calidad)).append('\n');
+        Bitmap.CompressFormat formatoWebp = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
+                ? Bitmap.CompressFormat.WEBP_LOSSY : Bitmap.CompressFormat.WEBP;
+        sb.append(medir("WebP", bitmapFinal, formatoWebp, calidad));
+
+        txtComparacion.setText(sb.toString());
+    }
+
+    private String medir(String nombre, Bitmap bitmap, Bitmap.CompressFormat formato, int calidad) {
+        ByteArrayOutputStream salida = new ByteArrayOutputStream();
+        long inicio = System.nanoTime();
+        bitmap.compress(formato, calidad, salida);
+        long ms = (System.nanoTime() - inicio) / 1_000_000;
+        long kb = salida.size() / 1024;
+        String linea = String.format(Locale.getDefault(), "%-5s %6d KB   %4d ms", nombre, kb, ms);
+        Registro.d(linea);
+        return linea;
+    }
+
+    private void guardarEnGaleria() {
+        if (bitmapActual == null) {
+            Toast.makeText(this, R.string.sin_foto, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+            Toast.makeText(this, R.string.guardado_requiere_android10, Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        int calidad = seekCalidad.getProgress() + 5;
+        Bitmap.CompressFormat formatoWebp = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
+                ? Bitmap.CompressFormat.WEBP_LOSSY : Bitmap.CompressFormat.WEBP;
+        Bitmap bitmapFinal = hornearFiltro();
+
+        ByteArrayOutputStream buffer = new ByteArrayOutputStream();
+        bitmapFinal.compress(formatoWebp, calidad, buffer);
+        byte[] datos = buffer.toByteArray();
+
+        String nombre = "diario_" + new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(new Date()) + ".webp";
+
+        ContentValues valores = new ContentValues();
+        valores.put(MediaStore.Images.Media.DISPLAY_NAME, nombre);
+        valores.put(MediaStore.Images.Media.MIME_TYPE, "image/webp");
+        valores.put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/UD3");
+
+        Uri destino = getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, valores);
+        if (destino == null) {
+            Registro.e("No se pudo crear la entrada en MediaStore");
+            return;
+        }
+        try (OutputStream os = getContentResolver().openOutputStream(destino)) {
+            if (os != null) {
+                os.write(datos);
+            }
+            long kb = datos.length / 1024;
+            txtGuardado.setText(getString(R.string.guardado_formato, nombre, kb));
+            Registro.d("Guardada en galería: " + nombre + " (" + kb + " KB)");
+        } catch (IOException e) {
+            Registro.e("No se pudo escribir en MediaStore", e);
+        }
+    }
+}
