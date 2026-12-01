@@ -1,0 +1,219 @@
+package edu.pmdm.ud3.e3;
+
+import android.net.Uri;
+import android.os.Bundle;
+import android.widget.Button;
+import android.widget.TextView;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.annotation.OptIn;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.media3.common.C;
+import androidx.media3.common.MediaItem;
+import androidx.media3.common.MediaMetadata;
+import androidx.media3.common.MimeTypes;
+import androidx.media3.common.PlaybackException;
+import androidx.media3.common.Player;
+import androidx.media3.common.util.UnstableApi;
+import androidx.media3.exoplayer.ExoPlayer;
+import androidx.media3.ui.PlayerView;
+
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+
+/**
+ * E3 · Reproductor de vídeo con Media3 ExoPlayer.
+ * <p>
+ * Nivel 1: reproduce el vídeo local al abrir la app. Nivel 2: lista con el
+ * vídeo local y uno en red, botones Anterior/Siguiente y estado en español.
+ * Reto: subtítulos en español sobre el vídeo local, mensaje de error
+ * comprensible con botón Reintentar, y el vídeo continúa en el mismo punto
+ * al girar la pantalla.
+ */
+@OptIn(markerClass = UnstableApi.class)
+public class MainActivity extends AppCompatActivity {
+
+    private static final String CLAVE_INDICE = "indice_video";
+    private static final String CLAVE_POSICION = "posicion_video";
+    private static final String CLAVE_REPRODUCIENDO = "reproduciendo_video";
+
+    // Vídeo público de demostración (Big Buck Bunny), usado habitualmente como
+    // contenido de prueba para reproductores de streaming.
+    private static final String URL_VIDEO_RED =
+            "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4";
+
+    private PlayerView playerView;
+    private TextView txtEstado, txtTitulo;
+    private Button btnAnterior, btnSiguiente, btnReintentar;
+
+    @Nullable
+    private ExoPlayer player;
+
+    private int indiceGuardado = 0;
+    private long posicionGuardada = C.TIME_UNSET;
+    private boolean reproduciendoGuardado = true; // true: Nivel 1 reproduce al abrir la app
+
+    @Override
+    protected void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        playerView = findViewById(R.id.playerView);
+        txtEstado = findViewById(R.id.txtEstado);
+        txtTitulo = findViewById(R.id.txtTitulo);
+        btnAnterior = findViewById(R.id.btnAnterior);
+        btnSiguiente = findViewById(R.id.btnSiguiente);
+        btnReintentar = findViewById(R.id.btnReintentar);
+
+        if (savedInstanceState != null) {
+            indiceGuardado = savedInstanceState.getInt(CLAVE_INDICE, 0);
+            posicionGuardada = savedInstanceState.getLong(CLAVE_POSICION, C.TIME_UNSET);
+            reproduciendoGuardado = savedInstanceState.getBoolean(CLAVE_REPRODUCIENDO, true);
+        }
+
+        btnAnterior.setOnClickListener(v -> {
+            if (player != null) player.seekToPreviousMediaItem();
+        });
+        btnSiguiente.setOnClickListener(v -> {
+            if (player != null) player.seekToNextMediaItem();
+        });
+        btnReintentar.setOnClickListener(v -> {
+            btnReintentar.setVisibility(android.view.View.GONE);
+            if (player != null) {
+                Registro.d("Reintentando reproducción");
+                player.prepare();
+            }
+        });
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        inicializarPlayer();
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        guardarEstadoReproductor();
+        liberarPlayer();
+    }
+
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        guardarEstadoReproductor();
+        outState.putInt(CLAVE_INDICE, indiceGuardado);
+        outState.putLong(CLAVE_POSICION, posicionGuardada);
+        outState.putBoolean(CLAVE_REPRODUCIENDO, reproduciendoGuardado);
+    }
+
+    private void guardarEstadoReproductor() {
+        if (player != null) {
+            indiceGuardado = player.getCurrentMediaItemIndex();
+            posicionGuardada = player.getCurrentPosition();
+            reproduciendoGuardado = player.isPlaying() || player.getPlayWhenReady();
+        }
+    }
+
+    // ---------------------------------------------------------------
+    // Ciclo de vida de ExoPlayer: se crea en onStart() y se libera en onStop()
+    // ---------------------------------------------------------------
+
+    private void inicializarPlayer() {
+        player = new ExoPlayer.Builder(this).build();
+        playerView.setPlayer(player);
+
+        player.addListener(new Player.Listener() {
+            @Override
+            public void onPlaybackStateChanged(int playbackState) {
+                txtEstado.setText(getString(R.string.estado_formato, textoEstado(playbackState)));
+                Registro.d("Estado del reproductor: " + textoEstado(playbackState));
+            }
+
+            @Override
+            public void onMediaItemTransition(@Nullable MediaItem mediaItem, int reason) {
+                if (mediaItem != null && mediaItem.mediaMetadata.title != null) {
+                    txtTitulo.setText(mediaItem.mediaMetadata.title);
+                }
+                btnReintentar.setVisibility(android.view.View.GONE);
+            }
+
+            @Override
+            public void onPlayerError(@NonNull PlaybackException error) {
+                Registro.e("Error de reproducción (código " + error.errorCode + ")", error);
+                txtEstado.setText(mensajeDeError(error));
+                btnReintentar.setVisibility(android.view.View.VISIBLE);
+            }
+        });
+
+        player.setMediaItems(construirListaVideos(), indiceGuardado,
+                posicionGuardada == C.TIME_UNSET ? 0 : posicionGuardada);
+        player.setPlayWhenReady(reproduciendoGuardado);
+        player.prepare();
+    }
+
+    private void liberarPlayer() {
+        if (player != null) {
+            playerView.setPlayer(null);
+            player.release();
+            player = null;
+        }
+    }
+
+    private List<MediaItem> construirListaVideos() {
+        Uri uriLocal = Uri.parse("android.resource://" + getPackageName() + "/" + R.raw.video_prueba);
+        Uri uriSubtitulos = Uri.parse("android.resource://" + getPackageName() + "/" + R.raw.subtitulos);
+
+        MediaItem.SubtitleConfiguration subs = new MediaItem.SubtitleConfiguration.Builder(uriSubtitulos)
+                .setMimeType(MimeTypes.TEXT_VTT)
+                .setLanguage("es")
+                .setSelectionFlags(C.SELECTION_FLAG_DEFAULT)
+                .build();
+
+        MediaItem itemLocal = new MediaItem.Builder()
+                .setUri(uriLocal)
+                .setMediaId("local")
+                .setMediaMetadata(new MediaMetadata.Builder().setTitle(getString(R.string.video_local)).build())
+                .setSubtitleConfigurations(Collections.singletonList(subs))
+                .build();
+
+        MediaItem itemRed = new MediaItem.Builder()
+                .setUri(Uri.parse(URL_VIDEO_RED))
+                .setMediaId("red")
+                .setMediaMetadata(new MediaMetadata.Builder().setTitle(getString(R.string.video_red)).build())
+                .build();
+
+        return Arrays.asList(itemLocal, itemRed);
+    }
+
+    private String textoEstado(int estado) {
+        switch (estado) {
+            case Player.STATE_BUFFERING:
+                return getString(R.string.estado_cargando);
+            case Player.STATE_READY:
+                return getString(R.string.estado_listo);
+            case Player.STATE_ENDED:
+                return getString(R.string.estado_terminado);
+            case Player.STATE_IDLE:
+            default:
+                return getString(R.string.estado_inactivo);
+        }
+    }
+
+    private String mensajeDeError(PlaybackException error) {
+        switch (error.errorCode) {
+            case PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED:
+            case PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT:
+                return getString(R.string.error_red);
+            case PlaybackException.ERROR_CODE_PARSING_CONTAINER_MALFORMED:
+            case PlaybackException.ERROR_CODE_DECODER_INIT_FAILED:
+            case PlaybackException.ERROR_CODE_DECODING_FORMAT_UNSUPPORTED:
+                return getString(R.string.error_formato);
+            default:
+                return getString(R.string.error_generico);
+        }
+    }
+}

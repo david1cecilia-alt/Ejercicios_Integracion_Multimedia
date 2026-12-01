@@ -1,0 +1,21 @@
+<resources>
+    <string name="app_name">E3 · Reproductor de Vídeo</string>
+
+    <string name="boton_anterior">⏮ Anterior</string>
+    <string name="boton_siguiente">Siguiente ⏭</string>
+    <string name="boton_reintentar">Reintentar</string>
+
+    <string name="estado_formato">Estado: %1$s</string>
+    <string name="estado_inactivo">Inactivo</string>
+    <string name="estado_cargando">Cargando…</string>
+    <string name="estado_listo">Listo</string>
+    <string name="estado_terminado">Terminado</string>
+    <string name="estado_error">Error</string>
+
+    <string name="error_generico">No se pudo reproducir el vídeo.</string>
+    <string name="error_red">Sin conexión a internet. Revisa la red y reintenta.</string>
+    <string name="error_formato">Formato de vídeo no compatible con este dispositivo.</string>
+
+    <string name="video_local">Vídeo local (res/raw)</string>
+    <string name="video_red">Vídeo en red (demo pública)</string>
+</resources>
