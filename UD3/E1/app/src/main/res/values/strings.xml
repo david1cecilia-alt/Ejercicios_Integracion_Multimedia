@@ -1,0 +1,18 @@
+<resources>
+    <string name="app_name">E1 · Botonera de Sonidos</string>
+
+    <string name="titulo">Botonera de efectos</string>
+    <string name="boton_beep">BEEP</string>
+    <string name="boton_boing">BOING</string>
+    <string name="boton_tambor">TAMBOR</string>
+
+    <string name="musica_titulo">Música de fondo</string>
+    <string name="boton_play">▶ Play</string>
+    <string name="boton_pause">⏸ Pausa</string>
+    <string name="volumen_formato">Volumen: %1$d %%</string>
+    <string name="velocidad_formato">Velocidad efectos: %1$.1fx</string>
+    <string name="silencio">Silencio</string>
+
+    <string name="cargando_sonidos">Cargando sonidos…</string>
+    <string name="sonidos_listos">Sonidos listos</string>
+</resources>

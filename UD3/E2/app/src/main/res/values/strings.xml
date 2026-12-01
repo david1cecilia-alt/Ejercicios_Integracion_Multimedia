@@ -1,0 +1,11 @@
+<resources>
+    <string name="app_name">E2 · Lista de Reproducción</string>
+
+    <string name="boton_anterior">⏮ Anterior</string>
+    <string name="boton_siguiente">Siguiente ⏭</string>
+    <string name="boton_play">▶</string>
+    <string name="boton_pause">⏸</string>
+    <string name="tiempo_formato">%1$s / %2$s</string>
+    <string name="pista_formato">%1$d/%2$d · %3$s</string>
+    <string name="error_pista">No se pudo reproducir \"%1$s\". Pasando a la siguiente…</string>
+</resources>
