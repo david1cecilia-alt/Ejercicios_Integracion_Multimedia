@@ -1,0 +1,23 @@
+<resources>
+    <string name="app_name">E4 · Grabadora de Notas de Voz</string>
+
+    <string name="boton_grabar">● Grabar</string>
+    <string name="boton_parar">■ Parar</string>
+    <string name="boton_escuchar">▶ Escuchar la última nota</string>
+
+    <string name="estado_inicial">Pulsa Grabar para capturar la nota del día.</string>
+    <string name="estado_grabando">Grabando…</string>
+    <string name="info_archivo_formato">%1$s · %2$d KB</string>
+    <string name="sin_notas">Todavía no hay ninguna nota grabada.</string>
+
+    <string name="permiso_titulo">Necesitamos el micrófono</string>
+    <string name="permiso_explicacion">Esta app graba notas de voz, así que necesita acceder al micrófono del dispositivo. El permiso solo se usa mientras grabas y puedes revocarlo cuando quieras desde Ajustes.</string>
+    <string name="permiso_entendido">Entendido</string>
+    <string name="permiso_cancelar">Cancelar</string>
+    <string name="permiso_denegado">No se puede grabar sin permiso de micrófono.</string>
+
+    <string name="grabacion_corta">Grabación demasiado corta: descartada.</string>
+    <string name="grabacion_fondo">La app pasó a segundo plano: grabación detenida.</string>
+    <string name="error_grabacion">No se pudo iniciar la grabación.</string>
+    <string name="error_reproduccion">No se pudo reproducir la nota.</string>
+</resources>

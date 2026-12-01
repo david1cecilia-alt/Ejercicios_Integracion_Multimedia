@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/background"
+    android:orientation="vertical"
+    android:gravity="center_horizontal"
+    android:padding="24dp">
+
+    <TextView
+        android:id="@+id/txtEstado"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:textSize="16sp"
+        android:accessibilityLiveRegion="polite"
+        android:text="@string/estado_inicial"
+        android:layout_marginBottom="20dp" />
+
+    <Chronometer
+        android:id="@+id/cronometro"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textSize="36sp"
+        android:textStyle="bold"
+        android:visibility="invisible"
+        android:layout_marginBottom="12dp" />
+
+    <ProgressBar
+        android:id="@+id/barraNivel"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:max="32767"
+        android:visibility="invisible"
+        android:layout_marginBottom="24dp" />
+
+    <Button
+        android:id="@+id/btnGrabar"
+        android:layout_width="match_parent"
+        android:layout_height="80dp"
+        android:text="@string/boton_grabar"
+        android:textSize="18sp"
+        android:layout_marginBottom="24dp" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="#DDDDDD"
+        android:layout_marginBottom="20dp" />
+
+    <TextView
+        android:id="@+id/txtInfoArchivo"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:text="@string/sin_notas"
+        android:layout_marginBottom="16dp" />
+
+    <Button
+        android:id="@+id/btnEscuchar"
+        android:layout_width="match_parent"
+        android:layout_height="64dp"
+        android:text="@string/boton_escuchar"
+        android:enabled="false" />
+
+</LinearLayout>
