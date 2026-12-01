@@ -77,4 +77,4 @@ Todas las trazas usan la etiqueta única `DIARIO` a través de la clase `Registr
 - [x] 5 · Foto: guardado en WebP con tamaño y transición animada.
 - [x] 6 · Vídeo: subtítulos, estado, errores y ciclo de vida (`onStart`/`onStop`).
 - [x] 7 · Depuración y documentación: etiqueta propia, Javadoc, README, `logcat.txt` (de ejemplo, pendiente de sustituir por uno real).
-- [ ] Capturas de las cuatro pantallas — **pendientes de añadir por el alumno**.
+- [ ] Capturas de las cuatro pantallas — **pendientes de añadir por el alumno** (compilación verificada con `./gradlew assembleDebug`, pero sin acceso a un emulador Android para capturas ni para el `logcat.txt` real).

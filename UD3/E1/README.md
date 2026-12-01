@@ -20,7 +20,7 @@ Los archivos de `res/raw` (`efecto_beep`, `efecto_boing`, `efecto_tambor`, `pist
 
 - [x] Los tres efectos suenan y se solapan.
 - [x] La música va en bucle y el volumen cambia con la SeekBar.
-- [ ] Captura de la app en ejecución — **pendiente de añadir por el alumno** tras ejecutar la app en el emulador (este proyecto se ha generado sin acceso a un emulador Android; añade aquí tu captura, p. ej. `captura.png`, antes de la revisión).
+- [ ] Captura de la app en ejecución — **pendiente de añadir por el alumno** (compilación verificada con `./gradlew assembleDebug`, pero sin acceso a un emulador Android para capturas; añade aquí tu captura, p. ej. `captura.png`, antes de la revisión).
 - [x] (Reto) Logcat con el filtro `tag:E1` muestra `onStart: SoundPool creado` al abrir/volver a la app y `onStop: SoundPool liberado` al salir.
 
 ## Cómo abrir el proyecto

@@ -22,7 +22,7 @@ Si el `OnErrorListener` devuelve `false`, el propio framework interpreta que el 
 - [x] Lista circular y paso automático.
 - [x] README con la respuesta sobre `onError` (ver arriba).
 - [x] (Reto) La pista rota se salta sin cerrar la app; el disco gira solo mientras suena; la pista actual se mantiene al girar la pantalla.
-- [ ] Captura de la app en ejecución — **pendiente de añadir por el alumno** (proyecto generado sin acceso a un emulador Android).
+- [ ] Captura de la app en ejecución — **pendiente de añadir por el alumno** (compilación verificada con `./gradlew assembleDebug`, pero sin acceso a un emulador Android para capturas de pantalla).
 
 ## Cómo abrir el proyecto
 

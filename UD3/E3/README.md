@@ -34,7 +34,7 @@ Si se provoca un error (por ejemplo activando el modo avión mientras reproduce 
 - [x] Lista, botones Anterior/Siguiente y estado funcionan.
 - [x] README con la secuencia de estados (ver arriba).
 - [x] (Reto) Subtítulos visibles y botón Reintentar tras un error.
-- [ ] Captura de la app en ejecución — **pendiente de añadir por el alumno** (proyecto generado sin acceso a un emulador Android).
+- [ ] Captura de la app en ejecución — **pendiente de añadir por el alumno** (compilación verificada con `./gradlew assembleDebug`, pero sin acceso a un emulador Android para capturas de pantalla).
 
 ## Cómo abrir el proyecto
 

@@ -21,7 +21,7 @@ En la práctica de este ejercicio se comprueba con el botón **Comparar**: para 
 - [x] Gris, brillo, contraste y rotación funcionan y se ven en el `ImageView`.
 - [x] README con la tabla de tamaños (se genera en pantalla al pulsar Comparar; se puede copiar aquí tras probarlo en el emulador).
 - [x] (Reto) El botón Guardar escribe en `Pictures/UD3` vía `MediaStore` en Android 10+.
-- [ ] Captura de la app en ejecución y de la foto guardada en la galería del emulador — **pendiente de añadir por el alumno** (proyecto generado sin acceso a un emulador Android).
+- [ ] Captura de la app en ejecución y de la foto guardada en la galería del emulador — **pendiente de añadir por el alumno** (compilación verificada con `./gradlew assembleDebug`, pero sin acceso a un emulador Android para capturas de pantalla).
 
 ## Nota sobre el filtro en vivo vs. el guardado
 

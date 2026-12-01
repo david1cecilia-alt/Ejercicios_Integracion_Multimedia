@@ -22,7 +22,7 @@ Las notas se guardan en almacenamiento específico de la app (`getExternalFilesD
 - [x] Se graba y se escucha la nota.
 - [x] README con la ruta del archivo (ver arriba).
 - [x] (Reto) Medidor de nivel visible durante la grabación y descarte de grabaciones demasiado cortas.
-- [ ] Captura de la app en ejecución — **pendiente de añadir por el alumno** (proyecto generado sin acceso a un emulador Android; recuerda activar el micrófono virtual del host en *Extended controls › Microphone*).
+- [ ] Captura de la app en ejecución — **pendiente de añadir por el alumno** (compilación verificada con `./gradlew assembleDebug`, pero sin acceso a un emulador Android para capturas; recuerda activar el micrófono virtual del host en *Extended controls › Microphone*).
 
 ## Cómo abrir el proyecto
 
