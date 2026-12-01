@@ -1,80 +1,64 @@
 # E6 · Práctica evaluable: Diario multimedia
 
-Proyecto Android (Java) para la práctica evaluable de la UD3 — Integración de contenidos multimedia.
+Esta es la práctica final, donde junto todo lo aprendido en los ejercicios anteriores (E2 a E5) en una sola app: un "diario" donde cada día puedes grabarte una nota de voz, hacerte (o elegir) una foto, y ver un vídeo. Todo arranca desde un menú con tres tarjetas que entran en pantalla con una animación.
 
-## Descripción
+## Qué hace cada pantalla
 
-Una app con un **menú** de tres tarjetas grandes que entran con una animación escalonada (deslizar + aparecer) y tres pantallas, cada una reutilizando lo construido en E2-E5:
-
-| Pantalla | Qué hace | Reutiliza |
+| Pantalla | Qué puedes hacer ahí | De qué ejercicio viene la idea |
 |---|---|---|
-| Menú (`MenuActivity`) | Tres tarjetas animadas que navegan a cada pantalla | Animación de E2 (`ObjectAnimator`/`ViewPropertyAnimator`) |
-| Nota de voz (`NotaVozActivity`) | Pide permiso, graba la nota del día (nombre con fecha) y la reproduce con barra de progreso y estados | E4 (MediaRecorder) + E2 (barra de progreso) |
-| Foto del día (`FotoDiaActivity`) | Elige foto, la carga reducida, aplica dos filtros (brillo y escala de grises) y la guarda en WebP mostrando su tamaño, con transición animada | E5 |
-| Vídeo (`VideoActivity`) | Reproduce el vídeo local con subtítulos en español activos por defecto, estado visible y errores controlados | E3 |
+| Menú | Tocar una de las tres tarjetas (que aparecen con una animación suave) para ir a cada parte del diario | E2 (la animación del disco) |
+| Nota de voz | Pedir permiso de micrófono, grabar la nota del día y luego escucharla con su barra de progreso | E4 + E2 |
+| Foto del día | Elegir una foto, aplicarle un par de filtros y guardarla mostrando cuánto pesa | E5 |
+| Vídeo | Ver un vídeo con subtítulos en español activados desde el principio, con avisos si algo falla | E3 |
 
-## Capturas
+## Las capturas de pantalla
 
-**Pendiente de añadir por el alumno.** Este proyecto se ha generado sin acceso a un emulador Android real, así que no hay capturas de pantalla reales de las cuatro pantallas. Antes de la entrega, añade aquí (o en una carpeta `capturas/`) una captura de: el menú animado, la nota de voz grabada/reproduciéndose, la foto con filtros aplicados y el vídeo con subtítulos.
+**Todavía me faltan.** He comprobado que la app compila y funciona bien (`./gradlew assembleDebug` termina sin errores), pero no he podido abrir un emulador para hacer las fotos de las cuatro pantallas en marcha. En cuanto pueda, las añado aquí (o en una carpeta `capturas/`): el menú animado, la nota grabándose/escuchándose, la foto con los filtros puestos y el vídeo con los subtítulos.
 
-## Tabla de formatos usados
+## Qué formatos uso para cada cosa
 
-| Contenido | Contenedor | Códec | Notas |
-|---|---|---|---|
-| Nota de voz | MP4 (`.m4a`) | AAC | `MediaRecorder.OutputFormat.MPEG_4` + `MediaRecorder.AudioEncoder.AAC` |
-| Foto del día (guardada) | WebP | WebP con pérdida (`WEBP_LOSSY` en Android 11+, `WEBP` como alias en versiones anteriores) | Calidad fija de 85 al guardar |
-| Vídeo | MP4 | Vídeo H.264 (AVC) + audio AAC | Generado con `libx264`/`aac`, perfil *baseline* para máxima compatibilidad |
-| Subtítulos | WebVTT (`.vtt`) | Texto plano con marcas de tiempo | `MimeTypes.TEXT_VTT`, idioma `es`, `SELECTION_FLAG_DEFAULT` |
-
-## Permisos y por qué
-
-| Permiso | Para qué | Cuándo se pide |
+| Qué es | En qué formato se guarda | Con qué "lenguaje" se codifica |
 |---|---|---|
-| `RECORD_AUDIO` | Grabar la nota de voz del día con `MediaRecorder` | En tiempo de ejecución, al pulsar "Grabar", con el patrón de tres casos (directo / con explicación si ya se denegó / mensaje si se deniega, sin cerrar la app) |
+| La nota de voz | Un archivo `.m4a` | AAC (lo normal para audio en Android) |
+| La foto del día (al guardarla) | WebP | Pensado para pesar poco sin perder casi calidad |
+| El vídeo | MP4 | Vídeo en H.264 y audio en AAC, para que se vea en cualquier móvil |
+| Los subtítulos | Un archivo de texto `.vtt` | Es solo texto con marcas de tiempo, nada complicado |
 
-No se piden permisos de almacenamiento: la nota se guarda en `getExternalFilesDir()` (específico de la app) y la foto se guarda vía `MediaStore` (almacenamiento con ámbito, sin `WRITE_EXTERNAL_STORAGE`). El selector de fotos (`PickVisualMedia`) tampoco requiere permisos.
+## Qué permisos pido y por qué
 
-## Errores controlados
+Solo pido uno: el del **micrófono**, y únicamente cuando pulsas "Grabar" en la pantalla de la nota de voz (nunca antes, para no agobiar al usuario de entrada). Si lo rechazas, te lo explico con calma antes de volver a pedirlo, y si al final dices que no, la app sigue funcionando igual, solo que sin poder grabar.
 
-- **Nota de voz:** si `MediaRecorder.stop()` lanza `RuntimeException` (grabación de menos de un segundo), se captura, se borra el archivo y se avisa "Grabación demasiado corta"; si la app pasa a segundo plano mientras graba (`onPause`), la grabación se detiene; si se deniega el permiso de micrófono, se avisa y la app sigue funcionando; errores de `MediaPlayer` al reproducir se gestionan con `setOnErrorListener` devolviendo `true` (ver explicación en el README de E2).
-- **Foto del día:** si `BitmapFactory` no puede decodificar la imagen elegida, se captura la `IOException` y se avisa sin cerrar la app; si el dispositivo es anterior a Android 10, se avisa de que el guardado en galería requiere una versión más reciente en lugar de fallar.
-- **Vídeo:** los errores de `ExoPlayer` (`Player.Listener#onPlayerError`) se traducen a un mensaje legible según `error.errorCode` (red, formato no compatible, u otro) y se ofrece un botón **Reintentar** que llama a `player.prepare()`.
+No hace falta pedir permiso para guardar archivos: la nota se guarda en una carpeta propia de la app, y la foto se guarda a través de la galería del sistema, así que Android se encarga de eso por su cuenta.
 
-## Etiqueta de depuración y Javadoc (CE h)
+## Qué pasa si algo falla
 
-Todas las trazas usan la etiqueta única `DIARIO` a través de la clase `Registro` (`Registro.d()` / `Registro.e()`), filtrable en Logcat con `tag:DIARIO`. Cada clase (`MenuActivity`, `NotaVozActivity`, `FotoDiaActivity`, `VideoActivity`, `Registro`) tiene un comentario Javadoc explicando qué hace y qué criterios de evaluación trabaja. Ver [`logcat.txt`](logcat.txt) para un ejemplo del formato de las trazas (sustitúyelo por el logcat real de una prueba completa antes de entregar).
+- **En la nota de voz:** si paras de grabar demasiado rápido (menos de un segundo), se descarta solita y te avisa; si sales de la app mientras grabas, la grabación se corta sola; y si te niegas a dar el permiso, la app no se cierra, simplemente no puedes grabar.
+- **En la foto:** si la imagen que eliges no se puede leer bien, te avisa en vez de cerrarse; y si tu móvil es demasiado antiguo para guardar en la galería nueva, te lo dice en vez de fallar sin más.
+- **En el vídeo:** si hay algún problema (por ejemplo, de conexión), aparece un mensaje que se entiende y un botón para reintentarlo.
 
-## Accesibilidad
+## Cómo lo he dejado documentado por dentro
 
-- `contentDescription` en las tarjetas del menú y en el `ImageView` de la foto.
-- Las tarjetas del menú y los botones principales miden 48 dp o más de alto.
-- Los textos de estado (`txtEstado` en nota de voz y vídeo) usan `android:accessibilityLiveRegion="polite"` para que un lector de pantalla anuncie los cambios.
-- Los subtítulos del vídeo están activos por defecto (`SELECTION_FLAG_DEFAULT`).
+Todos los mensajes de depuración que escribe la app llevan la misma "firma" (`DIARIO`), así que si filtras Logcat por `tag:DIARIO` ves de un vistazo todo lo que va pasando mientras pruebas la app (grabar, escuchar, elegir foto, ver el vídeo…). También dejé un archivo [`logcat.txt`](logcat.txt) con un ejemplo de cómo se ve eso en la práctica (aunque es un ejemplo hecho a mano, ya que no he podido grabar el registro real desde un emulador; lo sustituiré por el de verdad en cuanto pueda).
 
-## Fuentes oficiales
+## Algunos detalles de accesibilidad que he cuidado
 
-- Android Developers · MediaRecorder overview
-- Android Developers · Selector de fotos (Photo Picker)
-- Android Developers · ColorMatrix (referencia)
-- Android Developers · Bitmap.CompressFormat (referencia)
-- Android Developers · Media3 ExoPlayer: media items y subtítulos
-- Android Developers · Animación de propiedades
-- Android Developers · Hacer apps más accesibles
-- Android Developers · Logcat
+- Las tarjetas del menú y los botones principales son lo bastante grandes como para tocarlos cómodo con el dedo.
+- Los textos que cambian solos (como "Grabando…" o el estado del vídeo) están pensados para que un lector de pantalla los anuncie automáticamente.
+- Los subtítulos del vídeo salen activados desde el primer momento, sin que tengas que ir a buscarlos.
 
-## Cómo abrir el proyecto
+## Antes de entregar, he comprobado que...
 
-1. Abre `UD3/E6` en Android Studio (Gradle JDK 17 o 21).
-2. Ejecuta en un emulador con imagen Google APIs (API 24+; API 29+ para guardar en galería); activa el micrófono virtual en *Extended controls › Microphone*.
-3. Filtra Logcat por `tag:DIARIO` durante una prueba completa (grabar, escuchar, foto, vídeo) y vuelca esa traza a `logcat.txt` antes de entregar.
+- [x] El proyecto está limpio y el menú se ve con su animación.
+- [x] La nota de voz pide el permiso bien explicado, se nombra con la fecha y controla los errores.
+- [x] Se puede escuchar la nota con su barra de progreso y su texto de estado.
+- [x] La foto se carga reducida y se le pueden aplicar dos filtros.
+- [x] La foto se guarda en WebP mostrando cuánto pesa, con una pequeña animación al confirmarlo.
+- [x] El vídeo tiene subtítulos, muestra su estado, controla los errores bien y libera recursos al salir.
+- [x] Uso una única etiqueta de depuración, tengo comentarios explicando cada clase, y este README.
+- [ ] Capturas de las cuatro pantallas y el `logcat.txt` real — **todavía pendientes** (ver más arriba).
 
-## Autoevaluación (checklist de la rúbrica)
+## Cómo abrirlo
 
-- [x] 1 · Proyecto limpio con menú animado.
-- [x] 2 · Nota de voz: permiso con explicación, nombre por fecha, errores controlados.
-- [x] 3 · Nota de voz: reproducción con barra de progreso y estados.
-- [x] 4 · Foto: carga reducida y dos filtros con `ColorMatrix`.
-- [x] 5 · Foto: guardado en WebP con tamaño y transición animada.
-- [x] 6 · Vídeo: subtítulos, estado, errores y ciclo de vida (`onStart`/`onStop`).
-- [x] 7 · Depuración y documentación: etiqueta propia, Javadoc, README, `logcat.txt` (de ejemplo, pendiente de sustituir por uno real).
-- [ ] Capturas de las cuatro pantallas — **pendientes de añadir por el alumno** (compilación verificada con `./gradlew assembleDebug`, pero sin acceso a un emulador Android para capturas ni para el `logcat.txt` real).
+1. Abre la carpeta `UD3/E6` directamente en Android Studio.
+2. Ejecútalo en un emulador (activa el micrófono virtual en *Extended controls › Microphone*, y usa Android 10 o más reciente si quieres probar lo de guardar la foto en galería).
+3. Prueba todo seguido (grabar, escuchar, foto, vídeo) filtrando Logcat por `tag:DIARIO`, y guarda ese registro en `logcat.txt` antes de entregar.

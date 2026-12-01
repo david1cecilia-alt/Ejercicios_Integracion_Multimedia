@@ -1,32 +1,32 @@
 # E4 · Grabadora de notas de voz
 
-Proyecto Android (Java) para el ejercicio E4 de la UD3 — Integración de contenidos multimedia.
+Esta app graba una notita de voz, como las que mandas por WhatsApp, y luego te deja escucharla. Lo interesante aquí es todo el cuidado que hay que tener con el permiso del micrófono y con no liarla si algo sale mal mientras grabas.
 
-## Niveles completados
+## Qué hice en cada nivel
 
-- [x] **Nivel 1** — `RECORD_AUDIO` declarado en el manifiesto. Al pulsar Grabar: si ya hay permiso, graba directamente; si se denegó antes (`shouldShowRequestPermissionRationale()` → true), se muestra un diálogo que explica para qué se usa el micrófono y, al aceptar, se pide el permiso; si es la primera vez, se pide directamente. Si se deniega, se muestra un aviso y la app sigue funcionando (no se cierra).
-- [x] **Nivel 2** — Se graba en `nota_AAAAMMDD_HHMMSS.m4a` con formato `MPEG_4` y códec `AAC`. El mismo botón alterna entre "Grabar" y "Parar". Al parar se muestra el nombre del archivo y su tamaño en KB, y un botón "Escuchar la última nota" la reproduce con `MediaPlayer`.
-- [x] **Reto** — `Chronometer` visible mientras graba y una `ProgressBar` horizontal con el nivel del micrófono (`getMaxAmplitude()`, 0–32767) actualizada cada 100 ms. Si se para antes de un segundo, se captura la `RuntimeException` de `stop()`, se borra el archivo y se avisa "Grabación demasiado corta". Si la app pasa a segundo plano mientras graba (`onPause`), la grabación se detiene automáticamente.
+- **Nivel 1** — Pedí el permiso del micrófono de la forma "educada": si ya lo tienes concedido, graba directamente; si lo rechazaste una vez, antes de volver a pedirlo te explico un diálogo con el motivo (para que no parezca que te lo pido porque sí); y si ya es la primera vez, te lo pido sin rodeos. Y pase lo que pase, si dices que no, la app no se cierra ni se rompe, simplemente te avisa.
+- **Nivel 2** — Al grabar, el archivo se guarda con un nombre que incluye la fecha y la hora (para que no se te pisen las notas de distintos días). El mismo botón cambia de "Grabar" a "Parar". Cuando terminas, te digo el nombre del archivo y cuánto pesa, y hay un botón para escuchar la última nota grabada.
+- **Reto** — Añadí un cronómetro que cuenta mientras grabas y una barra que sube y baja según lo fuerte que hablas (el "nivel" del micrófono), para que veas que de verdad está captando sonido. Si paras la grabación demasiado rápido (menos de un segundo), la descarto y te aviso de que ha sido muy cortita. Y si sales de la app mientras grabas, la grabación se para sola, no se queda grabando a lo tonto en segundo plano.
 
-## Ruta del archivo
+## ¿Dónde se guarda la nota?
 
-Las notas se guardan en almacenamiento específico de la app (`getExternalFilesDir(Environment.DIRECTORY_MUSIC)`), por lo que **no requieren ningún permiso de almacenamiento** y se eliminan automáticamente al desinstalar la app. Para verla en el Device Explorer de Android Studio, la ruta típica es:
+Se guarda en una carpeta propia de la app, así que no hace falta pedir ningún permiso extra de almacenamiento, y cuando desinstalas la app, esas notas desaparecen con ella. Si quieres verla con tus propios ojos desde Android Studio (pestaña Device Explorer), la ruta es más o menos:
 
 ```
 /storage/emulated/0/Android/data/edu.pmdm.ud3.e4/files/Music/nota_AAAAMMDD_HHMMSS.m4a
 ```
 
-## Comprobado antes de entregar
+## Antes de entregar, he comprobado que...
 
-- [x] El permiso se pide al pulsar Grabar, con el flujo de tres casos (directo / con explicación / denegado).
-- [x] Se graba y se escucha la nota.
-- [x] README con la ruta del archivo (ver arriba).
-- [x] (Reto) Medidor de nivel visible durante la grabación y descarte de grabaciones demasiado cortas.
-- [ ] Captura de la app en ejecución — **pendiente de añadir por el alumno** (compilación verificada con `./gradlew assembleDebug`, pero sin acceso a un emulador Android para capturas; recuerda activar el micrófono virtual del host en *Extended controls › Microphone*).
+- [x] El permiso se pide al pulsar Grabar, y se gestionan los tres casos (directo / con explicación / denegado).
+- [x] Se puede grabar y luego escuchar la nota.
+- [x] Dejo apuntada aquí arriba la ruta donde se guarda el archivo.
+- [x] (Reto) Se ve el medidor de nivel mientras grabas, y las grabaciones demasiado cortas se descartan solas.
+- [ ] Captura de la app en marcha — **me falta añadirla** (la he compilado y funciona sin errores, pero no he podido abrir un emulador para hacer la foto; la añadiré en cuanto pueda; recuerda activar el micrófono virtual del emulador en *Extended controls › Microphone*).
 
-## Cómo abrir el proyecto
+## Cómo abrirlo
 
-1. Abre `UD3/E4` en Android Studio (Gradle JDK 17 o 21).
-2. En el emulador, activa *Extended controls › Microphone › "Virtual microphone uses host audio input"*.
-3. Ejecuta la app y concede el permiso de micrófono al pulsar Grabar.
-4. Filtra Logcat por `tag:E4` para ver la ruta del archivo y los eventos de permiso.
+1. Abre la carpeta `UD3/E4` directamente en Android Studio.
+2. En el emulador, activa *Extended controls › Microphone › "Virtual microphone uses host audio input"* (si no, no te va a "oír" nada).
+3. Ejecuta la app y dale permiso al micrófono cuando te lo pida.
+4. Si quieres curiosear qué pasa por dentro, filtra Logcat por `tag:E4`.

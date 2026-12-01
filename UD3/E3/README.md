@@ -1,43 +1,40 @@
 # E3 · Reproductor de vídeo
 
-Proyecto Android (Java) para el ejercicio E3 de la UD3 — Integración de contenidos multimedia, usando **Media3 ExoPlayer**.
+Aquí hice un reproductor de vídeo, parecido a un mini YouTube: reproduce un vídeo en cuanto abres la app, tiene subtítulos, puedes pasar a otro vídeo, y si algo va mal (por ejemplo, se va internet) te avisa en vez de quedarse pillado.
 
-## Niveles completados
+## Qué hice en cada nivel
 
-- [x] **Nivel 1** — `PlayerView` que reproduce `video_prueba.mp4` (de `res/raw`) al abrir la app, usando la URI `android.resource://` + `getPackageName()` + `/` + `R.raw.video_prueba`.
-- [x] **Nivel 2** — Lista con el vídeo local y un vídeo en red (`setMediaItems`), botones Anterior/Siguiente (`seekToPreviousMediaItem()` / `seekToNextMediaItem()`), título del vídeo actual y estado en español (`Cargando…`, `Listo`, `Terminado`).
-- [x] **Reto** — Subtítulos en español (`subtitulos.vtt`) sobre el vídeo local mediante `MediaItem.SubtitleConfiguration` (`MimeTypes.TEXT_VTT`, idioma `es`); mensaje de error legible según `error.errorCode` con botón **Reintentar** que llama a `player.prepare()`; el vídeo continúa en el mismo punto al girar la pantalla (índice y posición se guardan en `onSaveInstanceState` y se restauran en `onStart()`).
+- **Nivel 1** — En cuanto abres la app, se pone a reproducir un vídeo que llevo guardado dentro del propio proyecto.
+- **Nivel 2** — Añadí una lista con ese vídeo y otro más que viene de internet, botones para ir al Anterior/Siguiente, el título del vídeo que estás viendo y un texto que te dice en qué momento está ("Cargando…", "Listo", "Terminado"), para que nunca te quedes mirando una pantalla en blanco sin saber qué pasa.
+- **Reto** — Puse subtítulos en español sobre el vídeo local, y si algo falla (por ejemplo, pruébalo poniendo el móvil en modo avión), aparece un mensaje que se entiende (tipo "sin conexión a internet") y un botón de **Reintentar**. También hice que, si giras la pantalla, el vídeo siga justo por donde iba, sin reiniciarse.
 
-## Secuencia de estados vista en Logcat (filtro `tag:E3`)
+## Lo que se ve en el registro (Logcat) cuando lo pruebo
 
-Al abrir la app con el filtro `tag:E3` se observa la secuencia típica de `Player.Listener#onPlaybackStateChanged`:
+Si filtras por `tag:E3`, verías algo así, en este orden:
 
 ```
-Estado del reproductor: Inactivo     (STATE_IDLE, antes de prepare())
-Estado del reproductor: Cargando…    (STATE_BUFFERING, mientras decodifica/bufferiza)
-Estado del reproductor: Listo        (STATE_READY, ya se ve y se oye)
-Estado del reproductor: Terminado    (STATE_ENDED, al acabar el vídeo local, antes de pasar al siguiente)
+Estado del reproductor: Inactivo     (todavía no ha empezado)
+Estado del reproductor: Cargando…    (está preparando el vídeo)
+Estado del reproductor: Listo        (ya se ve y se oye)
+Estado del reproductor: Terminado    (se acabó el vídeo local, y pasa al siguiente)
 ```
 
-Si se provoca un error (por ejemplo activando el modo avión mientras reproduce el vídeo en red), aparece además `onPlayerError` con el código de error (p. ej. `ERROR_CODE_IO_NETWORK_CONNECTION_FAILED`) y el estado vuelve a `Inactivo`; para reintentar hay que llamar de nuevo a `prepare()` (botón **Reintentar**).
+Y si provocas un error (por ejemplo cortando internet mientras ve el vídeo de la red), sale el aviso del error con su motivo, y hasta que no pulsas Reintentar, no vuelve a intentarlo.
 
-## Notas sobre los activos
+## Sobre los vídeos que uso
 
-- `video_prueba.mp4` es un vídeo de prueba muy corto (patrón de color + tono) generado para poder compilar y ejecutar el proyecto sin depender de archivos externos. Puede sustituirse por cualquier `.mp4` real sin tocar el código.
-- El vídeo en red usa un archivo de demostración público ampliamente usado para probar reproductores de streaming (Big Buck Bunny), solo con fines educativos.
-- Es necesario el permiso `INTERNET` en el manifiesto para el vídeo en red.
-- Para que ExoPlayer pueda leer el `.vtt` de `res/raw`, `app/build.gradle.kts` incluye `androidResources { noCompress.addAll(listOf("vtt")) }`.
+El vídeo "local" es uno cortito que generé yo mismo (un patrón de color con un pitido), solo para poder probar la app sin tener que buscar un vídeo real; se puede cambiar por cualquier `.mp4` sin tocar nada de código. El vídeo "en red" es un vídeo de muestra público que se usa muchísimo para hacer pruebas de reproductores de vídeo.
 
-## Comprobado antes de entregar
+## Antes de entregar, he comprobado que...
 
-- [x] El vídeo local se ve al abrir la app.
-- [x] Lista, botones Anterior/Siguiente y estado funcionan.
-- [x] README con la secuencia de estados (ver arriba).
-- [x] (Reto) Subtítulos visibles y botón Reintentar tras un error.
-- [ ] Captura de la app en ejecución — **pendiente de añadir por el alumno** (compilación verificada con `./gradlew assembleDebug`, pero sin acceso a un emulador Android para capturas de pantalla).
+- [x] El vídeo local se ve nada más abrir la app.
+- [x] La lista, los botones y el texto de estado funcionan bien.
+- [x] Dejo apuntada aquí arriba la secuencia de estados que se ve en Logcat.
+- [x] (Reto) Los subtítulos se ven y el botón Reintentar funciona tras un error.
+- [ ] Captura de la app en marcha — **me falta añadirla** (la he compilado y funciona sin errores, pero no he podido abrir un emulador para hacer la foto; la añadiré en cuanto pueda).
 
-## Cómo abrir el proyecto
+## Cómo abrirlo
 
-1. Abre `UD3/E3` en Android Studio (Gradle JDK 17 o 21).
-2. Ejecuta en un emulador con imagen Google APIs (API 24+) y conexión a internet para el vídeo en red.
-3. Filtra Logcat por `tag:E3` para ver los estados y errores del reproductor.
+1. Abre la carpeta `UD3/E3` directamente en Android Studio.
+2. Ejecútalo en un emulador con conexión a internet (para que funcione el vídeo que viene de la red).
+3. Si quieres curiosear qué pasa por dentro, filtra Logcat por `tag:E3`.

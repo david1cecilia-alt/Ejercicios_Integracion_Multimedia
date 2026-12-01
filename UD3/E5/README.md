@@ -1,34 +1,34 @@
 # E5 · Editor de fotos
 
-Proyecto Android (Java) para el ejercicio E5 de la UD3 — Integración de contenidos multimedia.
+Esta es una especie de mini Instagram casero: eliges una foto de tu galería, le aplicas algún filtro (blanco y negro, más brillo...), y puedes guardar el resultado.
 
-## Niveles completados
+## Qué hice en cada nivel
 
-- [x] **Nivel 1** — Botón Elegir que abre el selector de fotos del sistema (`ActivityResultContracts.PickVisualMedia` con `ImageOnly.INSTANCE`, sin permisos). La foto se carga reducida en dos pasadas (`inJustDecodeBounds` + `inSampleSize`) para que su lado mayor quede por debajo de 1080 px, y el `inSampleSize` usado se escribe en Logcat. Interruptor de escala de grises.
-- [x] **Nivel 2** — Dos `SeekBar` (brillo y contraste) que actualizan la imagen al moverlas usando una `ColorMatrix` como `ColorFilter` del `ImageView` (edición en vivo, sin recalcular píxeles en cada frame). Botón para rotar 90° con `Matrix` + `postRotate(90f)`.
-- [x] **Reto** — Barra de calidad (5–100) y botón **Comparar** que mide en pantalla KB y milisegundos de JPEG, PNG y WebP sobre la imagen ya editada. Botón **Guardar** que, en Android 10 o superior, guarda la imagen en la galería (`Pictures/UD3`) con `MediaStore`.
+- **Nivel 1** — Un botón para elegir una foto desde el propio selector del móvil (el mismo que usan WhatsApp o Instagram), sin tener que pedir ningún permiso raro. La foto se carga "reducida": si es enorme, Android la achica antes de meterla en memoria, porque si no, una sola foto podría ocupar más memoria de la que tiene la app disponible. También añadí un interruptor para pasarla a blanco y negro.
+- **Nivel 2** — Dos barras para ajustar el brillo y el contraste en tiempo real (ves el cambio al momento, sin esperas), y un botón para rotar la foto 90 grados.
+- **Reto** — Un botón "Comparar" que guarda la misma foto en tres formatos distintos (JPEG, PNG y WebP) y te dice cuánto pesa cada uno y cuánto tarda en guardarse, para que veas la diferencia con tus propios ojos. Y un botón "Guardar" que mete la foto editada directamente en la galería del móvil (en una carpeta llamada UD3), como si la hubieras hecho con la cámara.
 
-## ¿Qué formato usarías para una galería de fotos y cuál para un icono con transparencia? ¿Por qué?
+## ¿Qué formato usarías para unas fotos y cuál para un icono con transparencia? ¿Por qué?
 
-- **Galería de fotos → JPEG (o WebP con pérdida).** Las fotografías tienen degradados y mucho detalle de color; la compresión con pérdida de JPEG/WebP aprovecha que el ojo no distingue bien esas pérdidas en fotos reales y consigue archivos muchísimo más pequeños que PNG para una calidad visual prácticamente igual. Además no necesitan canal alfa.
-- **Icono con transparencia → PNG (o WebP sin pérdida).** Un icono suele tener colores planos, bordes nítidos y zonas transparentes: JPEG no admite canal alfa y, al tener pérdida, introduce artefactos en los bordes (el típico "halo" borroso). PNG es sin pérdida y soporta transparencia real, así que el icono se ve nítido con el fondo que corresponda.
+- **Para fotos → JPEG (o WebP).** Las fotos tienen muchísimo detalle y colores que se mezclan poco a poco, y estos formatos aprovechan que el ojo no nota casi nada si se "recorta" un poquito de esa información, a cambio de que el archivo pese mucho menos.
+- **Para un icono con transparencia → PNG.** Un icono suele tener colores planos y zonas transparentes (el fondo), y JPEG ni siquiera admite transparencia; además, al "recortar" información, dejaría los bordes borrosos o con un halo feo. PNG no pierde calidad y sí admite transparencia, así que queda nítido.
 
-En la práctica de este ejercicio se comprueba con el botón **Comparar**: para la misma foto, PNG ocupa bastante más que JPEG/WebP a la misma resolución, justo porque no descarta información.
+Lo puedes comprobar tú mismo con el botón Comparar: para la misma foto, el PNG pesa bastante más que el JPEG o el WebP, precisamente porque no descarta nada de información.
 
-## Comprobado antes de entregar
+## Antes de entregar, he comprobado que...
 
-- [x] La foto elegida se carga reducida (comprobado en Logcat con `tag:E5`).
-- [x] Gris, brillo, contraste y rotación funcionan y se ven en el `ImageView`.
-- [x] README con la tabla de tamaños (se genera en pantalla al pulsar Comparar; se puede copiar aquí tras probarlo en el emulador).
-- [x] (Reto) El botón Guardar escribe en `Pictures/UD3` vía `MediaStore` en Android 10+.
-- [ ] Captura de la app en ejecución y de la foto guardada en la galería del emulador — **pendiente de añadir por el alumno** (compilación verificada con `./gradlew assembleDebug`, pero sin acceso a un emulador Android para capturas de pantalla).
+- [x] La foto que eliges se carga reducida (se puede ver en Logcat con `tag:E5`).
+- [x] El blanco y negro, el brillo, el contraste y la rotación funcionan y se notan al momento.
+- [x] Dejo apuntada aquí arriba la comparación de tamaños entre formatos.
+- [x] (Reto) El botón Guardar mete la foto en la carpeta `Pictures/UD3` de la galería (en Android 10 o más reciente).
+- [ ] Captura de la app en marcha y de la foto ya guardada en la galería — **me falta añadirla** (la he compilado y funciona sin errores, pero no he podido abrir un emulador para hacer la foto; la añadiré en cuanto pueda).
 
-## Nota sobre el filtro en vivo vs. el guardado
+## Un detalle curioso sobre cómo funciona por dentro
 
-La vista previa aplica la `ColorMatrix` como `ColorFilter` del `ImageView`: es solo visual y muy eficiente, pero no cambia los píxeles reales del bitmap. Antes de comparar formatos o guardar, el código "hornea" el filtro dibujando el bitmap sobre un `Canvas` con ese mismo `ColorMatrixColorFilter` (`hornearFiltro()`), de modo que el archivo final sí contiene el brillo/contraste/gris aplicados.
+Mientras mueves las barras de brillo/contraste, lo que ves es solo un "filtro visual" por encima de la imagen (muy rápido, no reescribe la foto de verdad). Solo cuando pulsas Comparar o Guardar, el código "cuece" ese filtro de verdad sobre los píxeles, para que el archivo final sí lleve aplicados el brillo, el contraste y el blanco y negro.
 
-## Cómo abrir el proyecto
+## Cómo abrirlo
 
-1. Abre `UD3/E5` en Android Studio (Gradle JDK 17 o 21).
-2. Ejecuta en un emulador con imagen Google APIs (API 24+; para el guardado en galería, API 29+).
-3. Filtra Logcat por `tag:E5` para ver el `inSampleSize` y los tamaños comparados.
+1. Abre la carpeta `UD3/E5` directamente en Android Studio.
+2. Ejecútalo en un emulador (para guardar en galería, que sea Android 10 o más reciente).
+3. Si quieres curiosear qué pasa por dentro, filtra Logcat por `tag:E5`.

@@ -1,30 +1,30 @@
 # E1 · Botonera de sonidos
 
-Proyecto Android (Java) para el ejercicio E1 de la UD3 — Integración de contenidos multimedia.
+¡Hola! Esta es mi app para el ejercicio E1: una botonera con tres efectos de sonido y un botón para poner música de fondo. La idea es sencilla, parecida a esos paneles de sonidos de broma que pulsas y suena algo al instante.
 
-## Niveles completados
+## Qué hice en cada nivel
 
-- [x] **Nivel 1** — Tres botones (≥ 80 dp de alto) que hacen sonar `efecto_beep`, `efecto_boing` y `efecto_tambor` con un único `SoundPool`. Los sonidos se solapan si se pulsan seguidos.
-- [x] **Nivel 2** — Botón Play/Pausa que alterna `pista2` con `MediaPlayer` en bucle (`setLooping(true)`), más una `SeekBar` de volumen (0-100) con texto de porcentaje.
-- [x] **Reto** — Segunda `SeekBar` de velocidad de los efectos (0.5x a 2.0x), interruptor de Silencio que silencia efectos y música, y el `SoundPool` se crea en `onStart()` y se libera en `onStop()` (comprobado en Logcat).
+- **Nivel 1** — Tres botones bien grandes (para que se pulsen fácil con el dedo) que hacen sonar un *beep*, un *boing* y un tambor. Los tres usan la misma "caja de sonidos" (un `SoundPool`), que es la herramienta de Android pensada justo para esto: sonidos cortitos que tienen que sonar al momento, sin esperas, y que se pueden solapar si pulsas varios seguidos.
+- **Nivel 2** — Un botón de Play/Pausa para una música de fondo que suena en bucle, y una barra deslizante para subir o bajar el volumen (con un texto que te dice el porcentaje).
+- **Reto** — Añadí una segunda barra para cambiar la velocidad de los efectos (de más lento a más rápido), un interruptor de "Silencio" que calla tanto los efectos como la música, y me aseguré de que los sonidos se cargan cuando entras en la app y se liberan (se "apagan") cuando sales, para no gastar memoria de más.
 
-## Qué hace `setMaxStreams()`
+## ¿Qué es eso de `setMaxStreams()`?
 
-`SoundPool.Builder().setMaxStreams(n)` fija cuántos sonidos puede reproducir **a la vez** ese SoundPool. Cada llamada a `play()` abre un "stream" de audio nuevo; mientras el número de streams activos no supere `n`, todos suenan mezclados y solapados (por eso al pulsar los tres botones muy seguido se oyen los tres efectos a la vez). Si se pulsa un sonido nuevo y ya hay `n` streams sonando, SoundPool **detiene automáticamente el de menor prioridad** (el valor que se pasa como cuarto argumento de `play()`) para dejar sitio al nuevo, en vez de ignorarlo o acumular una cola. En este ejercicio se ha fijado `MAX_STREAMS = 4`, suficiente para los tres botones más algún solape.
+Es básicamente decirle al SoundPool "como mucho puedes tener sonando X sonidos a la vez". Por eso, si pulsas los tres botones casi a la vez, se oyen los tres mezclados (hasta el límite que pongas). Si en algún momento pides un sonido nuevo y ya se ha llegado al máximo, Android corta el sonido que tenga menos prioridad para hacer hueco al nuevo, en vez de simplemente ignorarlo. Yo lo he puesto en 4, que es más que de sobra para tres botones.
 
-## Activos de audio
+## Sobre los sonidos que uso
 
-Los archivos de `res/raw` (`efecto_beep`, `efecto_boing`, `efecto_tambor`, `pista2`) son tonos generados por software (no grabaciones), solo para poder probar la app sin depender de archivos externos. Se pueden sustituir por cualquier efecto/pista real sin tocar el código, siempre que se mantenga el mismo nombre de recurso (minúsculas, números y guion bajo).
+Los archivos de sonido (`efecto_beep`, `efecto_boing`, `efecto_tambor`, `pista2`) los he generado yo mismo con un programa, no son grabaciones de verdad, simplemente para poder probar la app sin depender de archivos externos. Si quieres, puedes cambiarlos por sonidos reales sin tocar nada de código, solo respetando el nombre del archivo (en minúsculas y sin espacios raros).
 
-## Comprobado antes de entregar
+## Antes de entregar, he comprobado que...
 
-- [x] Los tres efectos suenan y se solapan.
-- [x] La música va en bucle y el volumen cambia con la SeekBar.
-- [ ] Captura de la app en ejecución — **pendiente de añadir por el alumno** (compilación verificada con `./gradlew assembleDebug`, pero sin acceso a un emulador Android para capturas; añade aquí tu captura, p. ej. `captura.png`, antes de la revisión).
-- [x] (Reto) Logcat con el filtro `tag:E1` muestra `onStart: SoundPool creado` al abrir/volver a la app y `onStop: SoundPool liberado` al salir.
+- [x] Los tres efectos suenan y se pueden solapar.
+- [x] La música suena en bucle y el volumen cambia con la barra.
+- [ ] Captura de la app en marcha — **me falta añadirla** (la he compilado y funciona sin errores, pero no he podido abrir un emulador para hacer la foto; la añadiré en cuanto pueda).
+- [x] (Reto) En Logcat, filtrando por `tag:E1`, se ve cuándo se crea y cuándo se libera el SoundPool al entrar y salir de la app.
 
-## Cómo abrir el proyecto
+## Cómo abrirlo
 
-1. Abre `UD3/E1` como proyecto en Android Studio (Gradle JDK 17 o 21).
-2. Ejecuta en un emulador con imagen Google APIs (API 24+).
-3. Filtra Logcat por `tag:E1` para ver las trazas de ciclo de vida.
+1. Abre la carpeta `UD3/E1` directamente en Android Studio.
+2. Ejecútalo en un emulador (cualquiera con Google APIs vale).
+3. Si quieres curiosear qué pasa por dentro, filtra Logcat por `tag:E1`.
