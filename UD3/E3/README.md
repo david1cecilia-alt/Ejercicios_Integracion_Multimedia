@@ -32,11 +32,13 @@ El vídeo "local" es uno cortito que generé yo mismo (un patrón de color con u
 - [x] Dejo apuntada aquí arriba la secuencia de estados que se ve en Logcat.
 - [x] (Reto) Los subtítulos se ven y el botón Reintentar funciona tras un error.
 - [x] Captura del vídeo local con subtítulos.
-- [ ] Captura del aviso de error en el vídeo en red — **pendiente de repetir**: arreglé un bug donde el cambio de estado a "Inactivo" pisaba el mensaje de error, así que la foto antigua ya no representa el comportamiento actual.
+- [x] Captura del aviso de error en el vídeo en red.
 
-## Captura
+## Capturas
 
-![Vídeo local con subtítulos en español](capturas/captura_video_local.png)
+| Vídeo local con subtítulos | Aviso de error en el vídeo en red |
+|---|---|
+| ![Vídeo local con subtítulos en español](capturas/captura_video_local.png) | ![Mensaje de error con botón Reintentar](capturas/captura_video_red.png) |
 
 ## Cómo abrirlo
 
