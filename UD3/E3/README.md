@@ -31,7 +31,12 @@ El vídeo "local" es uno cortito que generé yo mismo (un patrón de color con u
 - [x] La lista, los botones y el texto de estado funcionan bien.
 - [x] Dejo apuntada aquí arriba la secuencia de estados que se ve en Logcat.
 - [x] (Reto) Los subtítulos se ven y el botón Reintentar funciona tras un error.
-- [ ] Captura de la app en marcha — **me falta añadirla** (la he compilado y funciona sin errores, pero no he podido abrir un emulador para hacer la foto; la añadiré en cuanto pueda).
+- [x] Captura del vídeo local con subtítulos.
+- [ ] Captura del aviso de error en el vídeo en red — **pendiente de repetir**: arreglé un bug donde el cambio de estado a "Inactivo" pisaba el mensaje de error, así que la foto antigua ya no representa el comportamiento actual.
+
+## Captura
+
+![Vídeo local con subtítulos en español](capturas/captura_video_local.png)
 
 ## Cómo abrirlo
 

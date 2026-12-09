@@ -22,7 +22,13 @@ Se guarda en una carpeta propia de la app, así que no hace falta pedir ningún 
 - [x] Se puede grabar y luego escuchar la nota.
 - [x] Dejo apuntada aquí arriba la ruta donde se guarda el archivo.
 - [x] (Reto) Se ve el medidor de nivel mientras grabas, y las grabaciones demasiado cortas se descartan solas.
-- [ ] Captura de la app en marcha — **me falta añadirla** (la he compilado y funciona sin errores, pero no he podido abrir un emulador para hacer la foto; la añadiré en cuanto pueda; recuerda activar el micrófono virtual del emulador en *Extended controls › Microphone*).
+- [x] Captura de la app en marcha.
+
+## Capturas
+
+| Permiso de micrófono | Grabando (cronómetro + nivel) | Nota grabada |
+|---|---|---|
+| ![Permiso de audio](capturas/captura_permiso_audio.png) | ![Grabando](capturas/captura_grabando.png) | ![Nota grabada](capturas/captura_nota_grabada.png) |
 
 ## Cómo abrirlo
 

@@ -21,7 +21,7 @@ Lo puedes comprobar tú mismo con el botón Comparar: para la misma foto, el PNG
 - [x] El blanco y negro, el brillo, el contraste y la rotación funcionan y se notan al momento.
 - [x] Dejo apuntada aquí arriba la comparación de tamaños entre formatos.
 - [x] (Reto) El botón Guardar mete la foto en la carpeta `Pictures/UD3` de la galería (en Android 10 o más reciente).
-- [ ] Captura de la app en marcha y de la foto ya guardada en la galería — **me falta añadirla** (la he compilado y funciona sin errores, pero no he podido abrir un emulador para hacer la foto; la añadiré en cuanto pueda).
+- [ ] Captura de la app en marcha y de la foto ya guardada en la galería — **pendiente**: hice tres capturas pero el emulador no tenía ninguna foto en la galería, así que todas muestran el selector vacío ("No photos or videos") sin llegar a cargar ninguna imagen. Necesito arrastrar una foto al emulador (o añadirla con *Extended controls › Camera*) antes de repetirlas.
 
 ## Un detalle curioso sobre cómo funciona por dentro
 

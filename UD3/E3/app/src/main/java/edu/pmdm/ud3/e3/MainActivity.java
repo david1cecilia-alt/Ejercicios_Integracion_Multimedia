@@ -54,6 +54,7 @@ public class MainActivity extends AppCompatActivity {
     private int indiceGuardado = 0;
     private long posicionGuardada = C.TIME_UNSET;
     private boolean reproduciendoGuardado = true; // true: Nivel 1 reproduce al abrir la app
+    private boolean mostrandoError = false;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -80,6 +81,7 @@ public class MainActivity extends AppCompatActivity {
             if (player != null) player.seekToNextMediaItem();
         });
         btnReintentar.setOnClickListener(v -> {
+            mostrandoError = false;
             btnReintentar.setVisibility(android.view.View.GONE);
             if (player != null) {
                 Registro.d("Reintentando reproducción");
@@ -129,6 +131,12 @@ public class MainActivity extends AppCompatActivity {
         player.addListener(new Player.Listener() {
             @Override
             public void onPlaybackStateChanged(int playbackState) {
+                // Tras un error, ExoPlayer pasa solo a STATE_IDLE: si no ignoramos
+                // ese cambio aquí, pisaría el mensaje de error con "Inactivo"
+                // mientras el botón Reintentar sigue visible.
+                if (mostrandoError) {
+                    return;
+                }
                 txtEstado.setText(getString(R.string.estado_formato, textoEstado(playbackState)));
                 Registro.d("Estado del reproductor: " + textoEstado(playbackState));
             }
@@ -138,12 +146,14 @@ public class MainActivity extends AppCompatActivity {
                 if (mediaItem != null && mediaItem.mediaMetadata.title != null) {
                     txtTitulo.setText(mediaItem.mediaMetadata.title);
                 }
+                mostrandoError = false;
                 btnReintentar.setVisibility(android.view.View.GONE);
             }
 
             @Override
             public void onPlayerError(@NonNull PlaybackException error) {
                 Registro.e("Error de reproducción (código " + error.errorCode + ")", error);
+                mostrandoError = true;
                 txtEstado.setText(mensajeDeError(error));
                 btnReintentar.setVisibility(android.view.View.VISIBLE);
             }

@@ -20,8 +20,12 @@ Los archivos de sonido (`efecto_beep`, `efecto_boing`, `efecto_tambor`, `pista2`
 
 - [x] Los tres efectos suenan y se pueden solapar.
 - [x] La música suena en bucle y el volumen cambia con la barra.
-- [ ] Captura de la app en marcha — **me falta añadirla** (la he compilado y funciona sin errores, pero no he podido abrir un emulador para hacer la foto; la añadiré en cuanto pueda).
+- [x] Captura de la app en marcha.
 - [x] (Reto) En Logcat, filtrando por `tag:E1`, se ve cuándo se crea y cuándo se libera el SoundPool al entrar y salir de la app.
+
+## Captura
+
+![Botonera de sonidos en marcha](capturas/captura_app.png)
 
 ## Cómo abrirlo
 

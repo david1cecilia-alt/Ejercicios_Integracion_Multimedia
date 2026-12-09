@@ -22,7 +22,11 @@ Cuando algo falla al reproducir un audio, Android te pregunta "oye, ¿te encarga
 - [x] La lista es circular y pasa sola de canción.
 - [x] Dejo explicado aquí arriba qué pasa si no se gestiona el error.
 - [x] (Reto) La canción rota se salta sin que la app se cierre; el disco gira solo cuando toca; y si giras la pantalla, sigue sonando la misma canción.
-- [ ] Captura de la app en marcha — **me falta añadirla** (la he compilado y funciona sin errores, pero no he podido abrir un emulador para hacer la foto; la añadiré en cuanto pueda).
+- [x] Captura de la app en marcha.
+
+## Captura
+
+![Lista de reproducción en marcha](capturas/captura_app.png)
 
 ## Cómo abrirlo
 
