@@ -311,7 +311,7 @@ public class MainActivity extends AppCompatActivity {
         bitmapFinal.compress(formatoWebp, calidad, buffer);
         byte[] datos = buffer.toByteArray();
 
-        String nombre = "diario_" + new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(new Date()) + ".webp";
+        String nombre = "foto_" + new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(new Date()) + ".webp";
 
         ContentValues valores = new ContentValues();
         valores.put(MediaStore.Images.Media.DISPLAY_NAME, nombre);
