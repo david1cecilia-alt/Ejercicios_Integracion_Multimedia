@@ -15,9 +15,6 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.android.material.switchmaterial.SwitchMaterial;
 
-import java.io.IOException;
-import java.util.Locale;
-
 /**
  * E1 · Botonera de sonidos.
  * <p>
@@ -149,6 +146,11 @@ public class MainActivity extends AppCompatActivity {
     // SoundPool: efectos cortos
     // ---------------------------------------------------------------
 
+    /**
+     * Crea el SoundPool y empieza a cargar los tres efectos. La carga es
+     * asíncrona: hasta que no terminan los tres (onLoadComplete) no se marcan
+     * como listos y los botones avisan de que aún se están cargando.
+     */
     private void inicializarSoundPool() {
         sonidosCargados = false;
         sonidosPendientes = 3;
@@ -185,6 +187,10 @@ public class MainActivity extends AppCompatActivity {
         idTambor = soundPool.load(this, R.raw.efecto_tambor, 1);
     }
 
+    /**
+     * Libera el SoundPool y la memoria de los efectos. Se llama en onStop()
+     * para no ocupar recursos de audio mientras la app no está visible.
+     */
     private void liberarSoundPool() {
         if (soundPool != null) {
             soundPool.release();
@@ -193,6 +199,13 @@ public class MainActivity extends AppCompatActivity {
         sonidosCargados = false;
     }
 
+    /**
+     * Reproduce un efecto con la velocidad elegida en la barra. Si el modo
+     * silencio está activo se reproduce con volumen 0 en vez de no llamar a
+     * play(), así el comportamiento del resto de la app no cambia.
+     *
+     * @param idSonido identificador devuelto por {@link SoundPool#load}
+     */
     private void reproducirEfecto(int idSonido) {
         if (soundPool == null || !sonidosCargados) {
             Toast.makeText(this, R.string.cargando_sonidos, Toast.LENGTH_SHORT).show();
@@ -207,6 +220,12 @@ public class MainActivity extends AppCompatActivity {
     // MediaPlayer: música de fondo
     // ---------------------------------------------------------------
 
+    /**
+     * Crea el MediaPlayer de la música de fondo en bucle.
+     * MediaPlayer.create() devuelve null si no puede abrir el recurso; en ese
+     * caso setLooping() lanza NullPointerException, se captura y se registra
+     * en Logcat, y la música queda desactivada sin cerrar la app.
+     */
     private void crearMediaPlayer() {
         try {
             musica = MediaPlayer.create(this, R.raw.pista2);
@@ -217,6 +236,10 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+    /**
+     * Alterna entre reproducir y pausar la música de fondo y actualiza el
+     * texto del botón.
+     */
     private void alternarMusica() {
         if (musica == null) {
             return;
@@ -231,6 +254,9 @@ public class MainActivity extends AppCompatActivity {
         musicaSonando = !musicaSonando;
     }
 
+    /**
+     * Aplica a la música el volumen de la barra, o 0 si está en silencio.
+     */
     private void aplicarVolumenMusica() {
         if (musica == null) {
             return;
