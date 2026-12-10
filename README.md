@@ -10,7 +10,7 @@
 | [`UD3/E4`](UD3/E4) | Grabadora de notas de voz | Pedir permiso de micrófono y grabar notas de voz |
 | [`UD3/E5`](UD3/E5) | Editor de fotos | Elegir una foto, aplicarle filtros y guardarla |
 
-El trabajo final «Diario multimedia» (que junta todo lo anterior en una sola app) va en su propia carpeta `UD3/Practica` y se entrega aparte, así que no está en este repo todavía.
+El trabajo final «Diario multimedia» (que junta todo lo anterior en una sola app) va en su propia carpeta `UD3/Practica` y se entrega aparte.
 
 Cada carpeta tiene su propio README contándote qué hice, qué partes del enunciado he resuelto y las respuestas a las preguntas que pedía cada ejercicio.
 
@@ -20,6 +20,6 @@ Cada carpeta tiene su propio README contándote qué hice, qué partes del enunc
 2. Si Android Studio te pide instalar algo (el SDK o una versión de Gradle) la primera vez, dile que sí, es normal.
 3. Ejecútalo en un emulador (cualquiera con Google APIs funciona bien).
 
-## Una cosita honesta sobre el estado actual
+## Estado actual
 
-He comprobado que los cinco proyectos compilan sin errores y generan su app instalable, pero no he podido abrir un emulador para probarlos en marcha ni hacer capturas de pantalla reales. Por eso, en cada README verás marcado como pendiente lo de las capturas. En cuanto tenga el emulador a mano, las añado.
+Los cinco ejercicios están acabados: compilan sin errores, se han probado en el emulador y cada carpeta tiene sus capturas de pantalla reales y su checklist completo.
