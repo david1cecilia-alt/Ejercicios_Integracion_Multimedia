@@ -15,5 +15,6 @@
     <string name="info_carga_formato">%1$d×%2$d px · inSampleSize=%3$d</string>
     <string name="guardado_formato">Guardado en Pictures/UD3/%1$s (%2$d KB)</string>
     <string name="guardado_requiere_android10">Guardar en la galería requiere Android 10 o superior.</string>
+    <string name="error_guardar">No se pudo guardar la foto en la galería.</string>
     <string name="error_cargar_imagen">No se pudo cargar la imagen seleccionada.</string>
 </resources>

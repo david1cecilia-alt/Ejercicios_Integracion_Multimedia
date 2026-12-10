@@ -160,6 +160,14 @@ public class MainActivity extends AppCompatActivity {
     // Carga reducida en dos pasadas
     // ---------------------------------------------------------------
 
+    /**
+     * Carga la foto elegida reduciéndola para no agotar la memoria.
+     * Primera pasada (inJustDecodeBounds): solo lee el ancho y el alto sin
+     * cargar píxeles. Segunda pasada: decodifica con el inSampleSize calculado,
+     * que reduce la imagen al decodificarla.
+     *
+     * @param uri foto devuelta por el selector del sistema
+     */
     private void cargarFotoReducida(Uri uri) {
         try {
             BitmapFactory.Options opciones = new BitmapFactory.Options();
@@ -193,6 +201,16 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+    /**
+     * Calcula el factor de reducción: la potencia de 2 más pequeña que deja el
+     * lado mayor por debajo de ladoMaximo. Potencia de 2 porque el decodificador
+     * la aplica de forma más eficiente (con 2 se lee 1 de cada 2 píxeles por
+     * lado, es decir, una cuarta parte de la memoria).
+     *
+     * @param opciones   opciones con outWidth/outHeight ya rellenos
+     * @param ladoMaximo tamaño máximo en píxeles del lado mayor
+     * @return factor inSampleSize (1, 2, 4, 8...)
+     */
     private static int calcularInSampleSize(BitmapFactory.Options opciones, int ladoMaximo) {
         int ladoMayor = Math.max(opciones.outWidth, opciones.outHeight);
         int inSampleSize = 1;
@@ -206,7 +224,18 @@ public class MainActivity extends AppCompatActivity {
     // Filtro en vivo (ColorMatrix como ColorFilter, no toca los píxeles)
     // ---------------------------------------------------------------
 
+    /**
+     * Construye la matriz de color con el contraste, el brillo y, si está
+     * activada, la escala de grises (saturación 0) aplicada después.
+     *
+     * @return matriz 4x5 lista para usar en un ColorMatrixColorFilter
+     */
     private ColorMatrix construirMatriz() {
+        // Cada canal se calcula como R' = R * contraste + t.
+        // Multiplicar solo por el contraste oscurecería o aclararía toda la
+        // imagen; (1 - contraste) * 128 recoloca el resultado para que el gris
+        // medio (128) no cambie y el contraste se estire alrededor de él.
+        // Después se suma el brillo, que desplaza todos los canales por igual.
         float t = (1f - contraste) * 128f + brillo;
         ColorMatrix m = new ColorMatrix(new float[]{
                 contraste, 0f, 0f, 0f, t,
@@ -221,6 +250,11 @@ public class MainActivity extends AppCompatActivity {
         return m;
     }
 
+    /**
+     * Muestra la foto con el filtro actual. Usa un ColorFilter sobre el
+     * ImageView, que solo cambia cómo se dibuja: es instantáneo al mover las
+     * barras porque no recalcula los píxeles del bitmap.
+     */
     private void aplicarFiltroEnVivo() {
         if (bitmapActual == null) {
             return;
@@ -248,6 +282,10 @@ public class MainActivity extends AppCompatActivity {
     // Rotación
     // ---------------------------------------------------------------
 
+    /**
+     * Gira la foto 90° en sentido horario. A diferencia de los filtros, la
+     * rotación sí crea un bitmap nuevo, porque cambia el ancho y el alto.
+     */
     private void rotar90() {
         if (bitmapActual == null) {
             return;
@@ -263,6 +301,11 @@ public class MainActivity extends AppCompatActivity {
     // Reto: comparar formatos y guardar en la galería
     // ---------------------------------------------------------------
 
+    /**
+     * Comprime la foto con el filtro aplicado en JPEG, PNG y WebP con la calidad
+     * elegida y muestra el tamaño y el tiempo de cada uno. Desde Android 11 se
+     * usa WEBP_LOSSY porque WEBP a secas está obsoleto.
+     */
     private void compararFormatos() {
         if (bitmapActual == null) {
             Toast.makeText(this, R.string.sin_foto, Toast.LENGTH_SHORT).show();
@@ -273,6 +316,8 @@ public class MainActivity extends AppCompatActivity {
 
         StringBuilder sb = new StringBuilder();
         sb.append(medir("JPEG", bitmapFinal, Bitmap.CompressFormat.JPEG, calidad)).append('\n');
+        // PNG es sin pérdida: Android ignora el parámetro de calidad, así que su
+        // tamaño no cambia aunque se mueva la barra.
         sb.append(medir("PNG", bitmapFinal, Bitmap.CompressFormat.PNG, calidad)).append('\n');
         Bitmap.CompressFormat formatoWebp = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
                 ? Bitmap.CompressFormat.WEBP_LOSSY : Bitmap.CompressFormat.WEBP;
@@ -281,6 +326,15 @@ public class MainActivity extends AppCompatActivity {
         txtComparacion.setText(sb.toString());
     }
 
+    /**
+     * Comprime el bitmap en memoria y mide el tamaño resultante y el tiempo.
+     *
+     * @param nombre  nombre del formato para mostrar
+     * @param bitmap  imagen a comprimir
+     * @param formato formato de compresión
+     * @param calidad calidad de 5 a 100 (PNG la ignora)
+     * @return línea con formato, KB y milisegundos
+     */
     private String medir(String nombre, Bitmap bitmap, Bitmap.CompressFormat formato, int calidad) {
         ByteArrayOutputStream salida = new ByteArrayOutputStream();
         long inicio = System.nanoTime();
@@ -292,6 +346,12 @@ public class MainActivity extends AppCompatActivity {
         return linea;
     }
 
+    /**
+     * Guarda la foto editada en WebP en Pictures/UD3 mediante MediaStore.
+     * Solo en Android 10+, donde MediaStore permite indicar la carpeta
+     * (RELATIVE_PATH) sin pedir permiso de almacenamiento. Si falla, avisa al
+     * usuario y borra la entrada vacía que se hubiera creado.
+     */
     private void guardarEnGaleria() {
         if (bitmapActual == null) {
             Toast.makeText(this, R.string.sin_foto, Toast.LENGTH_SHORT).show();
@@ -321,17 +381,23 @@ public class MainActivity extends AppCompatActivity {
         Uri destino = getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, valores);
         if (destino == null) {
             Registro.e("No se pudo crear la entrada en MediaStore");
+            Toast.makeText(this, R.string.error_guardar, Toast.LENGTH_SHORT).show();
             return;
         }
         try (OutputStream os = getContentResolver().openOutputStream(destino)) {
-            if (os != null) {
-                os.write(datos);
+            if (os == null) {
+                throw new IOException("openOutputStream devolvió null");
             }
+            os.write(datos);
             long kb = datos.length / 1024;
             txtGuardado.setText(getString(R.string.guardado_formato, nombre, kb));
             Registro.d("Guardada en galería: " + nombre + " (" + kb + " KB)");
         } catch (IOException e) {
             Registro.e("No se pudo escribir en MediaStore", e);
+            // Si la escritura falla, la entrada creada con insert() quedaría en la
+            // galería como una foto vacía: se borra.
+            getContentResolver().delete(destino, null, null);
+            Toast.makeText(this, R.string.error_guardar, Toast.LENGTH_SHORT).show();
         }
     }
 }
