@@ -112,6 +112,12 @@ public class MainActivity extends AppCompatActivity {
         outState.putBoolean(CLAVE_REPRODUCIENDO, reproduciendoGuardado);
     }
 
+    /**
+     * Copia en variables el vídeo actual, la posición y si estaba sonando.
+     * Se llama antes de liberar el reproductor (onStop) y al guardar el
+     * estado (onSaveInstanceState), para continuar en el mismo punto al
+     * girar la pantalla o volver a la app.
+     */
     private void guardarEstadoReproductor() {
         if (player != null) {
             indiceGuardado = player.getCurrentMediaItemIndex();
@@ -124,6 +130,11 @@ public class MainActivity extends AppCompatActivity {
     // Ciclo de vida de ExoPlayer: se crea en onStart() y se libera en onStop()
     // ---------------------------------------------------------------
 
+    /**
+     * Crea el ExoPlayer, lo conecta al PlayerView y registra los listeners de
+     * estado, cambio de vídeo y errores. Carga la lista empezando en el vídeo
+     * y la posición guardados (o desde el principio si no hay nada guardado).
+     */
     private void inicializarPlayer() {
         player = new ExoPlayer.Builder(this).build();
         playerView.setPlayer(player);
@@ -165,6 +176,10 @@ public class MainActivity extends AppCompatActivity {
         player.prepare();
     }
 
+    /**
+     * Desconecta el PlayerView y libera el ExoPlayer para soltar el decodificador
+     * y la conexión de red mientras la app no está visible.
+     */
     private void liberarPlayer() {
         if (player != null) {
             playerView.setPlayer(null);
@@ -173,6 +188,12 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+    /**
+     * Construye la lista de reproducción: el vídeo local de res/raw con sus
+     * subtítulos en español (WebVTT, activados por defecto) y el vídeo en red.
+     *
+     * @return lista con el vídeo local y el vídeo en red, en ese orden
+     */
     private List<MediaItem> construirListaVideos() {
         Uri uriLocal = Uri.parse("android.resource://" + getPackageName() + "/" + R.raw.video_prueba);
         Uri uriSubtitulos = Uri.parse("android.resource://" + getPackageName() + "/" + R.raw.subtitulos);
@@ -199,6 +220,12 @@ public class MainActivity extends AppCompatActivity {
         return Arrays.asList(itemLocal, itemRed);
     }
 
+    /**
+     * Traduce el estado de ExoPlayer a un texto en español para la interfaz.
+     *
+     * @param estado una de las constantes Player.STATE_*
+     * @return texto del estado
+     */
     private String textoEstado(int estado) {
         switch (estado) {
             case Player.STATE_BUFFERING:
@@ -213,6 +240,13 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+    /**
+     * Convierte el código de error de ExoPlayer en un mensaje que entienda
+     * el usuario: problema de red, formato no soportado o error genérico.
+     *
+     * @param error excepción recibida en onPlayerError
+     * @return mensaje para mostrar en pantalla
+     */
     private String mensajeDeError(PlaybackException error) {
         switch (error.errorCode) {
             case PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED:

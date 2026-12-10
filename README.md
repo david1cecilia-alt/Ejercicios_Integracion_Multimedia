@@ -10,7 +10,7 @@
 | [`UD3/E4`](UD3/E4) | Grabadora de notas de voz | Pedir permiso de micrófono y grabar notas de voz |
 | [`UD3/E5`](UD3/E5) | Editor de fotos | Elegir una foto, aplicarle filtros y guardarla |
 
-El trabajo final «Diario multimedia» (que junta todo lo anterior en una sola app) va en su propia carpeta `UD3/Practica` y se entrega aparte.
+El trabajo final «Diario multimedia» (que junta todo lo anterior en una sola app) no está en este repositorio: se entrega aparte.
 
 Cada carpeta tiene su propio README contándote qué hice, qué partes del enunciado he resuelto y las respuestas a las preguntas que pedía cada ejercicio.
 

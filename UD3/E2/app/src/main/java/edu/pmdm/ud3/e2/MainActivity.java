@@ -149,6 +149,16 @@ public class MainActivity extends AppCompatActivity {
     // Carga y máquina de estados del MediaPlayer
     // ---------------------------------------------------------------
 
+    /**
+     * Prepara la pista indicada en un MediaPlayer nuevo. La preparación es
+     * asíncrona (prepareAsync) para no bloquear la interfaz; cuando termina,
+     * onPrepared ajusta la barra de progreso y, si se pidió, empieza a sonar.
+     * Si la pista falla al abrir o al reproducirse, se avisa con un Toast y
+     * se salta a la siguiente.
+     *
+     * @param indice   posición de la pista en la lista
+     * @param autoPlay true para reproducir en cuanto esté preparada
+     */
     private void cargarPista(int indice, boolean autoPlay) {
         liberarReproductor();
         estaPreparado = false;
@@ -192,6 +202,11 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+    /**
+     * Libera el MediaPlayer actual antes de crear otro. El reset() va en un
+     * try porque puede fallar si el reproductor quedó en estado de error,
+     * y aun así hay que llegar al release().
+     */
     private void liberarReproductor() {
         if (reproductor != null) {
             try {
@@ -207,12 +222,23 @@ public class MainActivity extends AppCompatActivity {
     // Controles
     // ---------------------------------------------------------------
 
+    /**
+     * Avanza o retrocede en la lista y carga la pista reproduciéndola. El
+     * doble módulo hace la lista circular también hacia atrás: desde la
+     * primera pista, -1 lleva a la última en vez de dar un índice negativo.
+     *
+     * @param paso +1 para la siguiente, -1 para la anterior
+     */
     private void cambiarPista(int paso) {
         int tam = listaPistas.size();
         indiceActual = ((indiceActual + paso) % tam + tam) % tam; // lista circular
         cargarPista(indiceActual, true);
     }
 
+    /**
+     * Play/Pausa de la pista actual. Mantiene el disco sincronizado: se pausa
+     * con la música y se reanuda desde el mismo ángulo en vez de empezar de 0.
+     */
     private void alternarReproduccion() {
         if (reproductor == null || !estaPreparado) {
             return;
@@ -232,11 +258,20 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+    /**
+     * Muestra el número de pista, el total y el título de la pista actual.
+     */
     private void actualizarTextoPista() {
         Pista pista = listaPistas.get(indiceActual);
         txtPista.setText(getString(R.string.pista_formato, indiceActual + 1, listaPistas.size(), pista.getTitulo()));
     }
 
+    /**
+     * Convierte milisegundos a texto m:ss (por ejemplo 83000 → "1:23").
+     *
+     * @param ms tiempo en milisegundos
+     * @return tiempo formateado como minutos:segundos
+     */
     private static String mmss(int ms) {
         return String.format(Locale.getDefault(), "%d:%02d", ms / 60000, ms / 1000 % 60);
     }
