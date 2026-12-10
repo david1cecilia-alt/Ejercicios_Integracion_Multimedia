@@ -131,9 +131,18 @@ public class MainActivity extends AppCompatActivity {
     }
 
     // ---------------------------------------------------------------
-    // Permiso de micrófono: patrón de las cinco comprobaciones habituales
+    // Permiso de micrófono: ya concedido / explicar y volver a pedir / pedir
     // ---------------------------------------------------------------
 
+    /**
+     * Comprueba el permiso RECORD_AUDIO y actúa según el caso:
+     * 1. Ya concedido: graba directamente.
+     * 2. Denegado antes: muestra un diálogo explicando para qué se usa el
+     *    micrófono y, si el usuario acepta, lo vuelve a pedir.
+     * 3. Primera vez (o denegado con "no volver a preguntar"): lo pide
+     *    directamente; en este último caso Android no muestra el diálogo y
+     *    llega denegado al callback, que avisa con un Toast sin cerrar la app.
+     */
     private void pedirPermisoYGrabar() {
         String permiso = Manifest.permission.RECORD_AUDIO;
         if (ContextCompat.checkSelfPermission(this, permiso) == PackageManager.PERMISSION_GRANTED) {
@@ -157,6 +166,12 @@ public class MainActivity extends AppCompatActivity {
     // MediaRecorder: fuente > formato > códec > archivo > prepare() > start()
     // ---------------------------------------------------------------
 
+    /**
+     * Configura el MediaRecorder en el orden que exige su máquina de estados
+     * (fuente, formato, códec, archivo, prepare, start) y arranca el
+     * cronómetro y el medidor de nivel. Si algo falla, libera el grabador y
+     * avisa sin cerrar la app.
+     */
     private void iniciarGrabacion() {
         File archivo = crearArchivoDeNota();
 
@@ -197,6 +212,11 @@ public class MainActivity extends AppCompatActivity {
         Registro.d("Grabando en " + archivo.getAbsolutePath());
     }
 
+    /**
+     * Para la grabación, libera el MediaRecorder y decide si la nota se
+     * conserva. Si duró menos de {@link #DURACION_MINIMA_MS} o stop() falló,
+     * se borra el archivo porque estaría vacío o corrupto.
+     */
     private void detenerGrabacion() {
         if (grabador == null) {
             return;
@@ -244,6 +264,13 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+    /**
+     * Crea el archivo de la nota con el nombre nota_AAAAMMDD_HHMMSS.m4a en la
+     * carpeta Music privada de la app (getExternalFilesDir), que no necesita
+     * permisos de almacenamiento.
+     *
+     * @return archivo de destino (todavía vacío)
+     */
     private File crearArchivoDeNota() {
         String marca = new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(new Date());
         String nombre = "nota_" + marca + ".m4a";
@@ -258,6 +285,11 @@ public class MainActivity extends AppCompatActivity {
     // Reproducción de la última nota
     // ---------------------------------------------------------------
 
+    /**
+     * Reproduce la última nota grabada. Libera el reproductor anterior antes
+     * de crear uno nuevo para no acumular MediaPlayer si se pulsa varias veces.
+     * Usa prepare() síncrono porque es un archivo local y corto.
+     */
     private void escucharUltimaNota() {
         if (ultimaNota == null || !ultimaNota.exists()) {
             Toast.makeText(this, R.string.sin_notas, Toast.LENGTH_SHORT).show();
