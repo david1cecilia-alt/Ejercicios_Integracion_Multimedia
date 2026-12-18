@@ -28,20 +28,29 @@ public class MainActivity extends AppCompatActivity {
 
     private static final int MAX_STREAMS = 4;
 
+    // SoundPool = para efectos cortos. Guarda los sonidos en memoria ya decodificados
+    // (listos para sonar), por eso suenan al instante y se pueden solapar.
     private SoundPool soundPool;
+    // load() devuelve un ID por cada sonido: es el que se pasa después a play().
     private int idBeep = 0;
     private int idBoing = 0;
     private int idTambor = 0;
+    // load() es asíncrono (carga en segundo plano). Con estas dos variables sabemos
+    // cuándo han terminado de cargar los tres sonidos.
     private boolean sonidosCargados = false;
     private int sonidosPendientes = 0;
 
+    // MediaPlayer = para audio largo. No mete todo el archivo en memoria: lo va
+    // leyendo mientras suena (streaming).
     private MediaPlayer musica;
     private boolean musicaSonando = false;
 
+    // Estado de los controles: volumen (0 a 1), velocidad (0.5 a 2.0) y silencio.
     private float volumenMusica = 0.7f;
     private float velocidadEfectos = 1.0f;
     private boolean enSilencio = false;
 
+    // Vistas de la pantalla.
     private Button btnBeep, btnBoing, btnTambor, btnPlayPause;
     private TextView txtEstadoCarga, txtVolumen, txtVelocidad;
     private SeekBar seekVolumen, seekVelocidad;
@@ -52,6 +61,8 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
+        // 1) Enlazar cada variable con su vista del XML. R.id.x viene de la clase R,
+        //    que Android genera sola con un ID para cada recurso.
         btnBeep = findViewById(R.id.btnBeep);
         btnBoing = findViewById(R.id.btnBoing);
         btnTambor = findViewById(R.id.btnTambor);
@@ -63,11 +74,16 @@ public class MainActivity extends AppCompatActivity {
         seekVelocidad = findViewById(R.id.seekVelocidad);
         switchSilencio = findViewById(R.id.switchSilencio);
 
+        // 2) Qué pasa al pulsar cada botón. "v -> ..." es una lambda: una función
+        //    corta sin nombre que se ejecuta al hacer clic.
         btnBeep.setOnClickListener(v -> reproducirEfecto(idBeep));
         btnBoing.setOnClickListener(v -> reproducirEfecto(idBoing));
         btnTambor.setOnClickListener(v -> reproducirEfecto(idTambor));
         btnPlayPause.setOnClickListener(v -> alternarMusica());
 
+        // 3) Barra de volumen: va de 0 a 100 y MediaPlayer espera de 0 a 1, por eso / 100.
+        //    onStartTrackingTouch y onStopTrackingTouch hay que escribirlos (los exige la
+        //    interfaz) aunque aquí no hagan nada.
         seekVolumen.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override
             public void onProgressChanged(SeekBar seekBar, int progreso, boolean fromUser) {
@@ -85,6 +101,7 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
+        // 4) Barra de velocidad: 0..150 se convierte en 0.5x..2.0x.
         seekVelocidad.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override
             public void onProgressChanged(SeekBar seekBar, int progreso, boolean fromUser) {
@@ -102,18 +119,28 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
+        // 5) Interruptor de silencio: isChecked es true cuando está encendido.
         switchSilencio.setOnCheckedChangeListener((CompoundButton buttonView, boolean isChecked) -> {
             enSilencio = isChecked;
             aplicarVolumenMusica();
             Registro.d("Silencio = " + enSilencio);
         });
 
+        // Textos iniciales. getString(R.string.x, valor) rellena el %d o %.1f que hay
+        // en strings.xml.
         txtVolumen.setText(getString(R.string.volumen_formato, 70));
         txtVelocidad.setText(getString(R.string.velocidad_formato, 1.0f));
 
+        // La música se crea una sola vez (en onCreate); los efectos, en onStart.
         crearMediaPlayer();
     }
 
+    // ---------------------------------------------------------------
+    // Ciclo de vida
+    // onStart = la pantalla se hace visible → se crea el SoundPool.
+    // onStop  = deja de verse (sales, cambias de app) → se libera.
+    // Así no ocupamos memoria de audio mientras la app está en segundo plano.
+    // ---------------------------------------------------------------
     @Override
     protected void onStart() {
         super.onStart();
@@ -133,6 +160,8 @@ public class MainActivity extends AppCompatActivity {
         Registro.d("onStop: SoundPool liberado");
     }
 
+    // onDestroy = la Activity se destruye del todo → liberamos también la música.
+    // release() suelta la memoria nativa del reproductor; después ya no sirve.
     @Override
     protected void onDestroy() {
         super.onDestroy();
@@ -156,6 +185,8 @@ public class MainActivity extends AppCompatActivity {
         sonidosPendientes = 3;
         txtEstadoCarga.setText(R.string.cargando_sonidos);
 
+        // AudioAttributes le dice al sistema qué tipo de sonido es (efecto de juego),
+        // para que lo trate como tal (volumen que usa, prioridad...).
         AudioAttributes attrs = new AudioAttributes.Builder()
                 .setUsage(AudioAttributes.USAGE_GAME)
                 .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
@@ -170,6 +201,8 @@ public class MainActivity extends AppCompatActivity {
                 .setAudioAttributes(attrs)
                 .build();
 
+        // Este listener se llama UNA VEZ POR CADA SONIDO cuando termina de cargar.
+        // status == 0 significa que ha cargado bien.
         soundPool.setOnLoadCompleteListener((pool, sampleId, status) -> {
             sonidosPendientes--;
             if (status != 0) {
@@ -182,6 +215,8 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
+        // load(contexto, recurso, prioridad): empieza la carga en segundo plano y
+        // devuelve el ID al momento, sin esperar a que termine.
         idBeep = soundPool.load(this, R.raw.efecto_beep, 1);
         idBoing = soundPool.load(this, R.raw.efecto_boing, 1);
         idTambor = soundPool.load(this, R.raw.efecto_tambor, 1);
@@ -228,6 +263,8 @@ public class MainActivity extends AppCompatActivity {
      */
     private void crearMediaPlayer() {
         try {
+            // create() hace de golpe setDataSource + prepare(): devuelve el reproductor ya
+            // preparado para sonar (o null si no puede abrir el archivo).
             musica = MediaPlayer.create(this, R.raw.pista2);
             musica.setLooping(true);
             aplicarVolumenMusica();

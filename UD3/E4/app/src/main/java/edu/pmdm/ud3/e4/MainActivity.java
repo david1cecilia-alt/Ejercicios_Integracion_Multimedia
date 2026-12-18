@@ -42,6 +42,8 @@ import java.util.Locale;
  */
 public class MainActivity extends AppCompatActivity {
 
+    // Duración mínima válida y cada cuánto se actualiza el medidor.
+    // La L de 1000L indica que el número es un long.
     private static final long DURACION_MINIMA_MS = 1000L;
     private static final int INTERVALO_NIVEL_MS = 100;
 
@@ -50,17 +52,22 @@ public class MainActivity extends AppCompatActivity {
     private Chronometer cronometro;
     private ProgressBar barraNivel;
 
+    // MediaRecorder graba audio. También es una máquina de estados y el orden de
+    // configuración es obligatorio (lo verás en iniciarGrabacion).
     @Nullable
     private MediaRecorder grabador;
     private boolean grabando = false;
     private long inicioGrabacionMs = 0L;
 
+    // File apunta al archivo de la última nota, para escucharla o borrarla.
     @Nullable
     private File ultimaNota;
 
     @Nullable
     private MediaPlayer reproductor;
 
+    // Bucle con Handler: cada 100 ms lee el nivel del micrófono
+    // (getMaxAmplitude(), de 0 a 32767) y lo pone en la barra.
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable actualizarNivel = new Runnable() {
         @Override
@@ -76,6 +83,9 @@ public class MainActivity extends AppCompatActivity {
         }
     };
 
+    // Forma moderna de pedir permisos: se registra un "lanzador" y la respuesta
+    // (concedido = true/false) llega a la lambda. Se registra como atributo porque
+    // debe hacerse antes de que la Activity arranque.
     private final ActivityResultLauncher<String> solicitarPermiso =
             registerForActivityResult(new ActivityResultContracts.RequestPermission(), concedido -> {
                 if (concedido) {
@@ -99,6 +109,7 @@ public class MainActivity extends AppCompatActivity {
         cronometro = findViewById(R.id.cronometro);
         barraNivel = findViewById(R.id.barraNivel);
 
+        // El mismo botón empieza y para, según el valor de grabando.
         btnGrabar.setOnClickListener(v -> {
             if (grabando) {
                 detenerGrabacion();
@@ -110,6 +121,8 @@ public class MainActivity extends AppCompatActivity {
         btnEscuchar.setOnClickListener(v -> escucharUltimaNota());
     }
 
+    // onPause = la app deja el primer plano (llamada, cambiar de app...).
+    // Paramos la grabación para no seguir grabando sin que el usuario lo vea.
     @Override
     protected void onPause() {
         super.onPause();
@@ -175,6 +188,7 @@ public class MainActivity extends AppCompatActivity {
     private void iniciarGrabacion() {
         File archivo = crearArchivoDeNota();
 
+        // Desde Android 12 (API 31, "S") se usa el constructor con contexto; antes, el vacío.
         MediaRecorder g = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
                 ? new MediaRecorder(this) : new MediaRecorder();
         g.setAudioSource(MediaRecorder.AudioSource.MIC);
@@ -201,6 +215,8 @@ public class MainActivity extends AppCompatActivity {
         btnGrabar.setText(R.string.boton_parar);
         btnEscuchar.setEnabled(false);
 
+        // Chronometer cuenta desde "base". elapsedRealtime() = milisegundos desde que
+        // se encendió el móvil (no cambia si cambias la hora).
         cronometro.setBase(inicioGrabacionMs);
         cronometro.setVisibility(android.view.View.VISIBLE);
         cronometro.start();
@@ -272,6 +288,7 @@ public class MainActivity extends AppCompatActivity {
      * @return archivo de destino (todavía vacío)
      */
     private File crearArchivoDeNota() {
+        // SimpleDateFormat convierte la fecha actual en texto, por ejemplo 20261218_135200.
         String marca = new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(new Date());
         String nombre = "nota_" + marca + ".m4a";
         File carpeta = getExternalFilesDir(Environment.DIRECTORY_MUSIC);
@@ -303,6 +320,8 @@ public class MainActivity extends AppCompatActivity {
             reproductor = new MediaPlayer();
             reproductor.setDataSource(ultimaNota.getAbsolutePath());
             reproductor.setOnCompletionListener(mp -> Registro.d("Reproducción de la nota terminada"));
+            // prepare() síncrono (bloquea un instante): aceptable porque es un archivo
+            // local y corto. Para red o archivos grandes sería prepareAsync().
             reproductor.prepare();
             reproductor.start();
             Registro.d("Reproduciendo " + ultimaNota.getAbsolutePath());

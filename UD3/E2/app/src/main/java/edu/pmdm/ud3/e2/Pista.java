@@ -6,6 +6,7 @@ package edu.pmdm.ud3.e2;
  */
 public class Pista {
 
+    // final = se asignan una vez en el constructor y ya no cambian (objeto inmutable).
     private final String titulo;
     private final int resId;
 
@@ -14,6 +15,8 @@ public class Pista {
         this.resId = resId;
     }
 
+    // Getters: la única forma de leer los atributos desde fuera, porque son private
+    // (encapsulación).
     public String getTitulo() {
         return titulo;
     }

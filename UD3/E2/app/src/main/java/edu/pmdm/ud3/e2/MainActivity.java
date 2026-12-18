@@ -33,14 +33,22 @@ import java.util.Locale;
  */
 public class MainActivity extends AppCompatActivity {
 
+    // Clave con la que se guarda el índice en el Bundle al girar la pantalla, y
+    // cada cuánto (ms) se actualiza la barra.
     private static final String CLAVE_INDICE = "indice_actual";
     private static final int INTERVALO_MS = 250;
 
+    // La lista de canciones (objetos Pista) y la posición de la que está sonando.
     private final List<Pista> listaPistas = new ArrayList<>();
     private int indiceActual = 0;
 
+    // @Nullable avisa de que puede valer null (antes de crearlo o tras liberarlo).
     @Nullable
     private MediaPlayer reproductor;
+    // MediaPlayer es una MÁQUINA DE ESTADOS: Idle → Initialized → Preparing →
+    // Prepared → Started/Paused → Completed. Hasta que no está Prepared no se puede
+    // llamar a getDuration() ni a seekTo(): por eso guardamos si ya lo está.
+    // usuarioArrastrando: mientras tienes el dedo en la barra, el bucle no la mueve.
     private boolean estaPreparado = false;
     private boolean usuarioArrastrando = false;
 
@@ -49,8 +57,11 @@ public class MainActivity extends AppCompatActivity {
     private SeekBar seekProgreso;
     private Button btnAnterior, btnSiguiente, btnPlayPause;
 
+    // ObjectAnimator anima una propiedad de una vista: aquí, la rotación del disco.
     private ObjectAnimator animacionDisco;
 
+    // Handler + Runnable = un bucle en el hilo principal: el Runnable actualiza la
+    // barra y el tiempo, y se vuelve a programar con postDelayed() cada 250 ms.
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable actualizarProgreso = new Runnable() {
         @Override
@@ -69,6 +80,8 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
+        // Se llena la lista. La última es un archivo roto a propósito, para probar
+        // que los errores no cierran la app.
         listaPistas.add(new Pista("Pista 1", R.raw.pista1));
         listaPistas.add(new Pista("Pista 2", R.raw.pista2));
         listaPistas.add(new Pista("Pista 3", R.raw.pista3));
@@ -82,11 +95,15 @@ public class MainActivity extends AppCompatActivity {
         btnSiguiente = findViewById(R.id.btnSiguiente);
         btnPlayPause = findViewById(R.id.btnPlayPause);
 
+        // Disco: gira de 0 a 360° en 4 s y se repite sin fin. LinearInterpolator =
+        // velocidad constante (sin acelerar al empezar ni frenar al acabar).
         animacionDisco = ObjectAnimator.ofFloat(imgDisco, View.ROTATION, 0f, 360f);
         animacionDisco.setDuration(4000);
         animacionDisco.setRepeatCount(ObjectAnimator.INFINITE);
         animacionDisco.setInterpolator(new LinearInterpolator());
 
+        // Barra de progreso. fromUser es true solo si la mueve el dedo (no el bucle).
+        // Mientras arrastras solo cambia el texto; el salto real (seekTo) se hace al soltar.
         seekProgreso.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override
             public void onProgressChanged(SeekBar seekBar, int progreso, boolean fromUser) {
@@ -114,14 +131,19 @@ public class MainActivity extends AppCompatActivity {
         btnSiguiente.setOnClickListener(v -> cambiarPista(+1));
         btnPlayPause.setOnClickListener(v -> alternarReproduccion());
 
+        // savedInstanceState trae lo guardado en onSaveInstanceState si la Activity se
+        // ha recreado (al girar la pantalla). La primera vez que se abre vale null.
         indiceActual = savedInstanceState != null ? savedInstanceState.getInt(CLAVE_INDICE, 0) : 0;
         // No se reproduce automáticamente al abrir la app: solo al pulsar Play,
         // o al cambiar de pista manualmente, terminar una pista o saltar un error.
         cargarPista(indiceActual, false);
 
+        // Arranca el bucle de la barra de progreso.
         handler.post(actualizarProgreso);
     }
 
+    // Android llama a esto antes de destruir la Activity al girar: guardamos qué
+    // pista sonaba para recuperarla en onCreate.
     @Override
     protected void onSaveInstanceState(@androidx.annotation.NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
@@ -138,6 +160,8 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+    // Quitar el Runnable evita que el bucle siga funcionando con la Activity ya
+    // destruida (sería una fuga de memoria).
     @Override
     protected void onDestroy() {
         super.onDestroy();
@@ -166,7 +190,10 @@ public class MainActivity extends AppCompatActivity {
         Pista pista = listaPistas.get(indice);
         actualizarTextoPista();
 
+        // Estado Idle: recién creado, todavía sin archivo.
         reproductor = new MediaPlayer();
+        // EVENTOS: los listeners se registran ANTES de preparar, para no perder avisos.
+        // onPrepared → ya está Prepared: se puede leer la duración y reproducir.
         reproductor.setOnPreparedListener(mp -> {
             estaPreparado = true;
             seekProgreso.setMax(mp.getDuration());
@@ -177,11 +204,14 @@ public class MainActivity extends AppCompatActivity {
                 btnPlayPause.setText(R.string.boton_pause);
             }
         });
+        // onCompletion → la pista ha llegado al final (estado Completed).
         reproductor.setOnCompletionListener(mp -> {
             Registro.d("Pista terminada: " + pista.getTitulo());
             animacionDisco.pause();
             cambiarPista(+1);
         });
+        // onError → archivo dañado o formato no admitido. what y extra son los códigos
+        // del error (salen en Logcat).
         reproductor.setOnErrorListener((mp, what, extra) -> {
             Registro.e("Error en " + pista.getTitulo() + " (what=" + what + ", extra=" + extra + ")");
             Toast.makeText(this, getString(R.string.error_pista, pista.getTitulo()), Toast.LENGTH_SHORT).show();
@@ -192,6 +222,9 @@ public class MainActivity extends AppCompatActivity {
             return true;
         });
 
+        // try-with-resources: lo que se abre entre paréntesis se cierra solo al salir.
+        // setDataSource → estado Initialized. prepareAsync → Preparing en SEGUNDO PLANO
+        // (no congela la pantalla); cuando acaba, llega onPrepared.
         try (AssetFileDescriptor afd = getResources().openRawResourceFd(pista.getResId())) {
             reproductor.setDataSource(afd.getFileDescriptor(), afd.getStartOffset(), afd.getLength());
             reproductor.prepareAsync();
@@ -231,6 +264,7 @@ public class MainActivity extends AppCompatActivity {
      */
     private void cambiarPista(int paso) {
         int tam = listaPistas.size();
+        // Ejemplo con 4 pistas: índice 0 y paso -1 → ((-1 % 4) + 4) % 4 = 3 (la última).
         indiceActual = ((indiceActual + paso) % tam + tam) % tam; // lista circular
         cargarPista(indiceActual, true);
     }

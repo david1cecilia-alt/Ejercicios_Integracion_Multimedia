@@ -55,12 +55,16 @@ public class MainActivity extends AppCompatActivity {
     private SeekBar seekBrillo, seekContraste, seekCalidad;
     private Button btnElegir, btnRotar, btnComparar, btnGuardar;
 
+    // Bitmap = la imagen en memoria, píxel a píxel. En ARGB_8888 son 4 bytes por
+    // píxel (alfa, rojo, verde, azul): 1080x810 ≈ 3,5 MB.
     @Nullable
     private Bitmap bitmapActual; // bitmap reducido, con las rotaciones ya aplicadas
     private boolean gris = false;
     private int brillo = 0; // -100 a 100
     private float contraste = 1.0f; // 0.5 a 2.0
 
+    // Photo Picker del sistema: el usuario elige una foto y recibimos su Uri
+    // (su "dirección"). No necesita permisos: solo vemos la foto elegida.
     private final ActivityResultLauncher<PickVisualMediaRequest> seleccionarFoto =
             registerForActivityResult(new ActivityResultContracts.PickVisualMedia(), uri -> {
                 if (uri != null) {
@@ -89,6 +93,7 @@ public class MainActivity extends AppCompatActivity {
         btnComparar = findViewById(R.id.btnComparar);
         btnGuardar = findViewById(R.id.btnGuardar);
 
+        // ImageOnly = el selector solo muestra imágenes (no vídeos).
         btnElegir.setOnClickListener(v -> seleccionarFoto.launch(new PickVisualMediaRequest.Builder()
                 .setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE)
                 .build()));
@@ -132,6 +137,7 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
+        // Calidad: la barra va de 0 a 95 y se le suma 5 → 5..100 (evita calidad 0).
         seekCalidad.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override
             public void onProgressChanged(SeekBar seekBar, int progreso, boolean fromUser) {
@@ -172,6 +178,7 @@ public class MainActivity extends AppCompatActivity {
         try {
             BitmapFactory.Options opciones = new BitmapFactory.Options();
             opciones.inJustDecodeBounds = true;
+            // openInputStream(uri) abre la foto a partir de su Uri (no conocemos su ruta real).
             try (InputStream medir = getContentResolver().openInputStream(uri)) {
                 BitmapFactory.decodeStream(medir, null, opciones);
             }
@@ -183,6 +190,7 @@ public class MainActivity extends AppCompatActivity {
             opciones.inJustDecodeBounds = false;
             opciones.inSampleSize = inSampleSize;
             Bitmap decodificado;
+            // Se abre el stream otra vez porque el primero ya se ha leído hasta el final.
             try (InputStream completo = getContentResolver().openInputStream(uri)) {
                 decodificado = BitmapFactory.decodeStream(completo, null, opciones);
             }
@@ -271,6 +279,8 @@ public class MainActivity extends AppCompatActivity {
     private Bitmap hornearFiltro() {
         Bitmap origen = bitmapActual;
         Bitmap resultado = Bitmap.createBitmap(origen.getWidth(), origen.getHeight(), Bitmap.Config.ARGB_8888);
+        // Canvas = "lienzo" para dibujar sobre el bitmap nuevo; Paint = "pincel" que
+        // lleva el filtro de color. Al dibujar, el filtro queda en los píxeles.
         Canvas canvas = new Canvas(resultado);
         Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
         paint.setColorFilter(new ColorMatrixColorFilter(construirMatriz()));
@@ -290,6 +300,7 @@ public class MainActivity extends AppCompatActivity {
         if (bitmapActual == null) {
             return;
         }
+        // Ojo: Matrix (geometría: rotar, escalar) no es lo mismo que ColorMatrix (color).
         Matrix matriz = new Matrix();
         matriz.postRotate(90f);
         bitmapActual = Bitmap.createBitmap(bitmapActual, 0, 0,
@@ -336,6 +347,8 @@ public class MainActivity extends AppCompatActivity {
      * @return línea con formato, KB y milisegundos
      */
     private String medir(String nombre, Bitmap bitmap, Bitmap.CompressFormat formato, int calidad) {
+        // Se comprime en memoria (no en un archivo) solo para medir cuánto ocuparía.
+        // System.nanoTime() sirve para medir el tiempo que tarda.
         ByteArrayOutputStream salida = new ByteArrayOutputStream();
         long inicio = System.nanoTime();
         bitmap.compress(formato, calidad, salida);
@@ -373,11 +386,15 @@ public class MainActivity extends AppCompatActivity {
 
         String nombre = "foto_" + new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(new Date()) + ".webp";
 
+        // MediaStore es la "base de datos" de la galería del móvil. ContentValues son
+        // los datos de la nueva fila: nombre, tipo de archivo y carpeta.
         ContentValues valores = new ContentValues();
         valores.put(MediaStore.Images.Media.DISPLAY_NAME, nombre);
         valores.put(MediaStore.Images.Media.MIME_TYPE, "image/webp");
         valores.put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/UD3");
 
+        // insert() crea la entrada (vacía) y devuelve su Uri; luego se escriben los
+        // bytes con openOutputStream().
         Uri destino = getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, valores);
         if (destino == null) {
             Registro.e("No se pudo crear la entrada en MediaStore");
